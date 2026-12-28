@@ -535,6 +535,8 @@ def prepare(input_path: Path) -> tuple[pd.DataFrame, dict]:
     df["stop"] = pd.to_datetime(df["stop"], errors="coerce")
     df["duration_min"] = ((df["stop"] - df["start"]).dt.total_seconds() / 60.0).round(2)
     df["stop_is_default"] = df["duration_min"] == 60.0
+    # 60 min = the entry program's default for "end time unknown"; keep those out of duration stats
+    df["duration_known_min"] = df["duration_min"].where(~df["stop_is_default"] & (df["duration_min"] > 0))
     df["geo_valid"] = df["latitude"].between(5.5, 20.5) & df["longitude"].between(97.0, 106.0)
 
     df["is_update"] = df["title"].fillna("").str.contains("คืบหน้า|อัพเดท|อัปเดต")
@@ -596,7 +598,8 @@ def build_stats(df: pd.DataFrame, raw_meta: dict, input_path: Path) -> dict:
         types.append({
             "code": int(code), "slug": meta["slug"], "th": meta["th"], "en": meta["en"],
             "records": int(n), "share": round(n / total, 4) if total else 0,
-            "median_duration_min": float(g["duration_min"].median()) if n else None,
+            "median_duration_min": float(g["duration_known_min"].median()) if g["duration_known_min"].notna().any() else None,
+            "duration_known_records": int(g["duration_known_min"].notna().sum()),
             "default_stop_records": int(g["stop_is_default"].sum()),
             "update_records": int(g["is_update"].sum()),
             "top_province": top_prov.index[0] if len(top_prov) else None,
@@ -736,8 +739,8 @@ def write_type_pages(df: pd.DataFrame, stats: dict) -> None:
                 ["เดือนที่พบบ่อยสุด", f"{month_link(top_month, prefix='../', label=month_label(top_month))}" if top_month != "—" else "—"],
                 ["ชั่วโมงที่พบบ่อยสุด", hour_label(top_hour)],
                 ["วันในสัปดาห์ที่พบบ่อยสุด", top_wd],
-                ["ค่ามัธยฐานระยะเวลา (stop − start)", f"{fmt(ts['median_duration_min'])} นาที" if ts["median_duration_min"] is not None else "—"],
-                ["รายการที่ stop เป็นค่าเริ่มต้น 60 นาที", f"{fmt(ts['default_stop_records'])} ({pct(ts['default_stop_records'], n)})"],
+                ["ค่ากลางระยะเวลา (เฉพาะที่ระบุเวลาสิ้นสุด)", f"{fmt(ts['median_duration_min'])} นาที (จาก {fmt(ts['duration_known_records'])} รายการ)" if ts["median_duration_min"] is not None else "—"],
+                ["รายการที่ไม่ระบุเวลาสิ้นสุด (ค่า default 60 นาที)", f"{fmt(ts['default_stop_records'])} ({pct(ts['default_stop_records'], n)})"],
                 ["รายการที่เป็นการอัปเดต ('คืบหน้า'/'อัปเดต')", f"{fmt(ts['update_records'])} ({pct(ts['update_records'], n)})"],
                 ["จำนวนพื้นที่ไม่ทราบจังหวัด", fmt(unknown_n)],
                 ["เหตุการณ์ล่าสุด", f"{last:%Y-%m-%d %H:%M:%S}"],
@@ -773,7 +776,7 @@ def write_type_pages(df: pd.DataFrame, stats: dict) -> None:
                                 snippet(r.description if isinstance(r.description, str) else r.description_en, 160)]
                                for r in samples.itertuples()]))
         caution = [meta["caution"],
-                   "`stop` ของข้อมูลส่วนใหญ่ (โดยรวมประมาณ 88%) เป็น `start` + 60 นาที ซึ่งเป็นค่าเริ่มต้นของระบบ ไม่ใช่วันเวลาที่เหตุการณ์สิ้นสุดจริง จึงควรใช้ `start` ในการวิเคราะห์เวลา และไม่ตีความ `duration_min` เป็นระยะเวลาจริง"]
+                   "`stop` ของข้อมูลส่วนใหญ่ เป็น `start` + 60 นาที ซึ่งโปรแกรมกรอกข้อมูลตั้งให้เมื่อยังไม่ทราบเวลาสิ้นสุด จึงควรใช้ `start` ในการวิเคราะห์เวลา และไม่ตีความ `duration_min` เป็นระยะเวลาจริง"]
         if code == 6:
             fp = stats["quality"]["flood_passability"]
             caution.insert(1, "สถานะการผ่านได้ในหัวเรื่อง/คำอธิบาย: ผ่านได้ " + fmt(fp.get("ผ่านได้", 0)) + " รายการ, ผ่านไม่ได้ " +
@@ -808,7 +811,7 @@ def write_type_pages(df: pd.DataFrame, stats: dict) -> None:
         f"ข้อมูลมีรหัสประเภท (`type`) ทั้งหมด {len(stats['by_type'])} รหัส รวม {fmt(total)} รายงานหลัง dedupe "
         "ชื่อประเภทและคำอธิบายสรุปจากรูปแบบหัวเรื่องในข้อมูล (รหัสทางการดูใน [schema](../schema.md))\n",
         "> หมายเหตุ: รหัสประเภทที่ไม่มีในข้อมูล (เช่น 4, 17) ไม่ปรากฏในชุดข้อมูลนี้\n",
-        md_table(["รหัส", "ประเภท", "English", "จำนวน", "สัดส่วน", "มัธยฐานระยะเวลา (นาที)", "จังหวัดที่พบบ่อยสุด", "ลักษณะโดยสรุป"], rows),
+        md_table(["รหัส", "ประเภท", "English", "จำนวน", "สัดส่วน", "ค่ากลางระยะเวลา (นาที, เฉพาะที่ระบุ)", "จังหวัดที่พบบ่อยสุด", "ลักษณะโดยสรุป"], rows),
         "\n- [กลับไปหน้า index รวม](../index.md)\n",
     ]
     write_text(WIKI / "types" / "index.md", "\n".join(text))
@@ -867,7 +870,7 @@ def write_province_pages(df: pd.DataFrame, stats: dict) -> None:
                               [[r.eid, r.start.strftime("%Y-%m-%d %H:%M:%S"), type_link(int(r.type), prefix='../'), r.title,
                                 snippet(r.description if isinstance(r.description, str) else r.description_en, 150)]
                                for r in samples.itertuples()]))
-        parts.append("\n## ข้อควรระวัง\n- `stop` ส่วนใหญ่เป็น `start` + 60 นาที (ค่าเริ่มต้นของระบบ) ไม่ใช่เวลาสิ้นสุดจริง\n"
+        parts.append("\n## ข้อควรระวัง\n- `stop` ส่วนใหญ่เป็น `start` + 60 นาที (ค่า default เมื่อไม่ทราบเวลาสิ้นสุด)\n"
                      + ("- จังหวัดนี้เป็นกลุ่มที่จับคู่พิกัดกับขอบเขตจังหวัดไม่ได้และไม่พบชื่อจังหวัดในข้อความ จึงอาจกระจายอยู่หลายพื้นที่\n" if en == UNKNOWN_EN else "")
                      + "- การจับคู่จังหวัดใช้พิกัด (spatial join) กับขอบเขตจังหวัดแบบ simplified; จุดชายฝั่ง/ชายแดนอาจคลาดเคลื่อนเล็กน้อย\n")
         parts.append("\n## วิธีดึงข้อมูล\n")
@@ -969,7 +972,7 @@ def write_month_pages(df: pd.DataFrame, stats: dict) -> None:
         parts.append(md_table(["eid", "เริ่ม (start)", "จังหวัด", "ประเภท", "หัวเรื่อง"],
                               [[r.eid, r.start.strftime("%Y-%m-%d %H:%M:%S"), r.province_th, type_link(int(r.type), prefix='../'), r.title]
                                for r in samples.itertuples()]))
-        parts.append("\n## ข้อควรระวัง\n- `stop` ส่วนใหญ่เป็น `start` + 60 นาที (ค่าเริ่มต้นของระบบ) ไม่ใช่เวลาสิ้นสุดจริง\n"
+        parts.append("\n## ข้อควรระวัง\n- `stop` ส่วนใหญ่เป็น `start` + 60 นาที (ค่า default เมื่อไม่ทราบเวลาสิ้นสุด)\n"
                      "- จำนวนรายการในแต่ละวันสะท้อนทั้งเหตุการณ์ใหม่และรายงานอัปเดต ('คืบหน้า') จึงไม่ใช่จำนวนเหตุการณ์ไม่ซ้ำกันเชิงกายภาพ\n")
         parts.append("\n## วิธีดึงข้อมูล\n")
         parts.append("```sql\nSELECT eid, start, type_th, province_th, title, hotspot\nFROM read_parquet('derived/incidents_clean.parquet')\n"
@@ -1065,7 +1068,7 @@ def write_overview(df: pd.DataFrame, stats: dict) -> None:
             ["รายการที่เป็นการอัปเดต ('คืบหน้า'/'อัปเดต')", f"{fmt(q['update_records'])} ({pct(q['update_records'], total)})"],
         ]),
         "\n## องค์ประกอบตามประเภทเหตุการณ์\n",
-        md_table(["รหัส", "ประเภท", "จำนวน", "สัดส่วน", "มัธยฐานระยะเวลา (นาที)", "จังหวัดที่พบบ่อยสุด"],
+        md_table(["รหัส", "ประเภท", "จำนวน", "สัดส่วน", "ค่ากลางระยะเวลา (นาที, เฉพาะที่ระบุ)", "จังหวัดที่พบบ่อยสุด"],
                  [[t["code"], type_link(t["code"]), fmt(t["records"]), pct(t["records"], total),
                    fmt(t["median_duration_min"]) if t["median_duration_min"] is not None else "—",
                    province_link(t["top_province"]) if t["top_province"] else "—"] for t in top_type_sorted]),
@@ -1106,7 +1109,7 @@ def write_overview(df: pd.DataFrame, stats: dict) -> None:
         "\n> หมายเหตุ: อีเมลของผู้รายงานถูกปิดบางส่วน (mask) ในหน้านี้เพื่อความเป็นส่วนตัว — ค่าเต็มอยู่ในข้อมูลต้นทาง/`derived/stats.json` ซึ่งไม่เผยแพร่สาธารณะ\n",
         "\n## คุณภาพข้อมูลและข้อควรระวัง\n",
         f"- **แถวซ้ำ:** มีแถวซ้ำทุกคอลัมน์ {fmt(meta['exact_duplicate_rows'])} แถว (ลบออกแล้ว) และมี `eid` ที่ข้อมูลต่างกัน {fmt(meta['conflicting_eids'])} รหัส (เก็บแถวที่ข้อมูลครบที่สุด) เหลือ {fmt(total)} แถว\n"
-        f"- **`stop` ไม่ใช่เวลาสิ้นสุดจริง:** {fmt(q['default_stop_records'])} รายการ ({pct(q['default_stop_records'], total)}) มีระยะเวลา 60 นาทีพอดี ซึ่งเป็นค่าเริ่มต้นของระบบ ไม่ควรใช้ `duration_min` เป็นระยะเวลาจริง\n"
+        f"- **`stop` ไม่ใช่เวลาสิ้นสุดจริง:** {fmt(q['default_stop_records'])} รายการ ({pct(q['default_stop_records'], total)}) มีระยะเวลา 60 นาทีพอดี ซึ่งเป็นค่า default ของโปรแกรมกรอกข้อมูลเมื่อไม่ทราบเวลาสิ้นสุด สถิติระยะเวลาจึงใช้เฉพาะรายการอื่น (`duration_known_min`) ซึ่งอาจไม่เป็นตัวแทนของทุกเหตุการณ์\n"
         f"- **รายงานอัปเดต:** {fmt(q['update_records'])} รายการ ({pct(q['update_records'], total)}) เป็นรายงานติดตาม ('คืบหน้า'/'อัปเดต') ของเหตุเดิม ทำให้เหตุการณ์เดียวปรากฏหลายแถว\n"
         f"- **พิกัด:** {fmt(q['invalid_geo_records'])} รายการ มีพิกัดอยู่นอกประเทศไทย/เป็น 0,0 → ระบุจังหวัดไม่ได้ {fmt(q['unknown_province_records'])} รายการ (ใช้ spatial join แบบ simplified จึงอาจคลาดเคลื่อนใกล้ชายฝั่ง/ชายแดน)\n"
         f"- **ข้อความภาษาอังกฤษ:** `title_en` หายไป {fmt(q['missing_title_en'])} รายการ และ `description_en` หายไป {fmt(q['missing_description_en'])} รายการ (ข้อมูลไทยครบกว่า)\n"
@@ -1156,6 +1159,7 @@ def write_schema_page(stats: dict) -> None:
             ["คอลัมน์ต้นทางทั้งหมด 11 ตัว", "—", "คงค่าเดิม (ยกเว้น `start`/`stop` เป็น timestamp)"],
             ["`type_th`, `type_en`, `type_slug`", "string", "ชื่อประเภทไทย/อังกฤษ/สลักจากรหัส `type` (ดูตารางรหัส)"],
             ["`duration_min`", "float", "`(stop - start)` เป็นนาที; ระวังค่าเริ่มต้น 60 นาที"],
+            ["`duration_known_min`", "float", "ระยะเวลาเฉพาะรายการที่ระบุเวลาสิ้นสุด; ว่าง = ไม่ทราบ"],
             ["`stop_is_default`", "boolean", "true เมื่อ `duration_min == 60` (น่าสงสัยว่าเป็นค่าเริ่มต้นระบบ)"],
             ["`is_update`", "boolean", "true เมื่อหัวเรื่องมีคำว่า 'คืบหน้า' / 'อัพเดท' / 'อัปเดต'"],
             ["`passability`", "string", "เฉพาะ `type = 6` (น้ำท่วม): 'ผ่านได้' | 'ผ่านไม่ได้' | 'ไม่ระบุ'; ประเภทอื่นเป็นค่าว่าง"],
@@ -1909,7 +1913,7 @@ def main() -> int:
         "latitude", "longitude", "type", "type_th", "type_en", "type_slug",
         "start", "stop", "contributor",
         "province_th", "province_en", "region_th", "province_slug",
-        "duration_min", "stop_is_default", "passability", "is_update",
+        "duration_min", "duration_known_min", "stop_is_default", "passability", "is_update",
         "start_date", "month", "hour", "weekday_num", "weekday_th",
         "title_place", "hotspot", "hotspot_site", "incident_id", "geo_valid",
     ]

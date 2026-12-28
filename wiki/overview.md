@@ -39,26 +39,26 @@ end: "2026-11-30T23:53:00"
 
 ## องค์ประกอบตามประเภทเหตุการณ์
 
-| รหัส | ประเภท | จำนวน | สัดส่วน | มัธยฐานระยะเวลา (นาที) | จังหวัดที่พบบ่อยสุด |
+| รหัส | ประเภท | จำนวน | สัดส่วน | ค่ากลางระยะเวลา (นาที, เฉพาะที่ระบุ) | จังหวัดที่พบบ่อยสุด |
 | --- | --- | --- | --- | --- | --- |
-| 3 | [อุบัติเหตุ](types/accident.md) | 39,874 | 58.6% | 60.0 | [กรุงเทพมหานคร](provinces/bangkok.md) |
-| 6 | [น้ำท่วม](types/flooding.md) | 10,482 | 15.4% | 2,165.4 | [กรุงเทพมหานคร](provinces/bangkok.md) |
-| 15 | [เพลิงไหม้](types/fire.md) | 7,290 | 10.7% | 60.0 | [กรุงเทพมหานคร](provinces/bangkok.md) |
-| 1 | [รถเสีย](types/vehicle-breakdown.md) | 4,086 | 6.0% | 60.0 | [กรุงเทพมหานคร](provinces/bangkok.md) |
-| 10 | [รถติด](types/congestion.md) | 1,888 | 2.8% | 60.0 | [กรุงเทพมหานคร](provinces/bangkok.md) |
-| 20 | [เหตุสั่นสะเทือน](types/vibration.md) | 1,309 | 1.9% | 60.0 | [กรุงเทพมหานคร](provinces/bangkok.md) |
-| 5 | [ฝนตก](types/heavy-rain.md) | 1,297 | 1.9% | 60.0 | [กรุงเทพมหานคร](provinces/bangkok.md) |
-| 12 | [ระวังเหตุ/สิ่งกีดขวาง](types/hazard-warning.md) | 954 | 1.4% | 60.0 | [กรุงเทพมหานคร](provinces/bangkok.md) |
-| 8 | [ประกาศ/กิจกรรม](types/announcement.md) | 468 | 0.7% | 339.6 | [กรุงเทพมหานคร](provinces/bangkok.md) |
-| 18 | [เบี่ยงจราจร](types/traffic-diversion.md) | 82 | 0.1% | 8,640.0 | [กรุงเทพมหานคร](provinces/bangkok.md) |
-| 13 | [งานพิธี/กิจกรรม](types/ceremony-event.md) | 72 | 0.1% | 1,890.0 | [กรุงเทพมหานคร](provinces/bangkok.md) |
-| 19 | [ถนนปิด](types/road-closure.md) | 72 | 0.1% | 140.5 | [กรุงเทพมหานคร](provinces/bangkok.md) |
-| 7 | [การชุมนุม](types/assembly.md) | 43 | 0.1% | 60.0 | [กรุงเทพมหานคร](provinces/bangkok.md) |
-| 9 | [ด่านตรวจ](types/checkpoint.md) | 39 | 0.1% | 60.0 | [กรุงเทพมหานคร](provinces/bangkok.md) |
-| 2 | [ก่อสร้าง](types/road-construction.md) | 25 | 0.0% | 60.0 | [สมุทรปราการ](provinces/samut-prakan.md) |
-| 16 | [ร้องเรียน](types/complaint.md) | 16 | 0.0% | 60.0 | [นครพนม](provinces/nakhon-phanom.md) |
-| 11 | [จิปาถะ](types/misc.md) | 10 | 0.0% | 60.0 | [กรุงเทพมหานคร](provinces/bangkok.md) |
-| 14 | [ลดราคา](types/promotion.md) | 5 | 0.0% | 60.0 | [กรุงเทพมหานคร](provinces/bangkok.md) |
+| 3 | [อุบัติเหตุ](types/accident.md) | 39,874 | 58.6% | 1,440.0 | [กรุงเทพมหานคร](provinces/bangkok.md) |
+| 6 | [น้ำท่วม](types/flooding.md) | 10,482 | 15.4% | 3,395.9 | [กรุงเทพมหานคร](provinces/bangkok.md) |
+| 15 | [เพลิงไหม้](types/fire.md) | 7,290 | 10.7% | 1,440.0 | [กรุงเทพมหานคร](provinces/bangkok.md) |
+| 1 | [รถเสีย](types/vehicle-breakdown.md) | 4,086 | 6.0% | 1,448.0 | [กรุงเทพมหานคร](provinces/bangkok.md) |
+| 10 | [รถติด](types/congestion.md) | 1,888 | 2.8% | 180.0 | [กรุงเทพมหานคร](provinces/bangkok.md) |
+| 20 | [เหตุสั่นสะเทือน](types/vibration.md) | 1,309 | 1.9% | 119.9 | [กรุงเทพมหานคร](provinces/bangkok.md) |
+| 5 | [ฝนตก](types/heavy-rain.md) | 1,297 | 1.9% | 1,440.0 | [กรุงเทพมหานคร](provinces/bangkok.md) |
+| 12 | [ระวังเหตุ/สิ่งกีดขวาง](types/hazard-warning.md) | 954 | 1.4% | 240.0 | [กรุงเทพมหานคร](provinces/bangkok.md) |
+| 8 | [ประกาศ/กิจกรรม](types/announcement.md) | 468 | 0.7% | 685.5 | [กรุงเทพมหานคร](provinces/bangkok.md) |
+| 18 | [เบี่ยงจราจร](types/traffic-diversion.md) | 82 | 0.1% | 53,280.0 | [กรุงเทพมหานคร](provinces/bangkok.md) |
+| 13 | [งานพิธี/กิจกรรม](types/ceremony-event.md) | 72 | 0.1% | 1,980.0 | [กรุงเทพมหานคร](provinces/bangkok.md) |
+| 19 | [ถนนปิด](types/road-closure.md) | 72 | 0.1% | 408.0 | [กรุงเทพมหานคร](provinces/bangkok.md) |
+| 7 | [การชุมนุม](types/assembly.md) | 43 | 0.1% | 1,440.0 | [กรุงเทพมหานคร](provinces/bangkok.md) |
+| 9 | [ด่านตรวจ](types/checkpoint.md) | 39 | 0.1% | 1,440.0 | [กรุงเทพมหานคร](provinces/bangkok.md) |
+| 2 | [ก่อสร้าง](types/road-construction.md) | 25 | 0.0% | 18,720.0 | [สมุทรปราการ](provinces/samut-prakan.md) |
+| 16 | [ร้องเรียน](types/complaint.md) | 16 | 0.0% | 1,440.0 | [นครพนม](provinces/nakhon-phanom.md) |
+| 11 | [จิปาถะ](types/misc.md) | 10 | 0.0% | 268.0 | [กรุงเทพมหานคร](provinces/bangkok.md) |
+| 14 | [ลดราคา](types/promotion.md) | 5 | 0.0% | — | [กรุงเทพมหานคร](provinces/bangkok.md) |
 
 ## การกระจายตามภูมิภาคและจังหวัด
 
@@ -196,7 +196,7 @@ end: "2026-11-30T23:53:00"
 ## คุณภาพข้อมูลและข้อควรระวัง
 
 - **แถวซ้ำ:** มีแถวซ้ำทุกคอลัมน์ 4,477 แถว (ลบออกแล้ว) และมี `eid` ที่ข้อมูลต่างกัน 12 รหัส (เก็บแถวที่ข้อมูลครบที่สุด) เหลือ 68,012 แถว
-- **`stop` ไม่ใช่เวลาสิ้นสุดจริง:** 59,233 รายการ (87.1%) มีระยะเวลา 60 นาทีพอดี ซึ่งเป็นค่าเริ่มต้นของระบบ ไม่ควรใช้ `duration_min` เป็นระยะเวลาจริง
+- **`stop` ไม่ใช่เวลาสิ้นสุดจริง:** 59,233 รายการ (87.1%) มีระยะเวลา 60 นาทีพอดี ซึ่งเป็นค่า default ของโปรแกรมกรอกข้อมูลเมื่อไม่ทราบเวลาสิ้นสุด สถิติระยะเวลาจึงใช้เฉพาะรายการอื่น (`duration_known_min`) ซึ่งอาจไม่เป็นตัวแทนของทุกเหตุการณ์
 - **รายงานอัปเดต:** 5,618 รายการ (8.3%) เป็นรายงานติดตาม ('คืบหน้า'/'อัปเดต') ของเหตุเดิม ทำให้เหตุการณ์เดียวปรากฏหลายแถว
 - **พิกัด:** 123 รายการ มีพิกัดอยู่นอกประเทศไทย/เป็น 0,0 → ระบุจังหวัดไม่ได้ 123 รายการ (ใช้ spatial join แบบ simplified จึงอาจคลาดเคลื่อนใกล้ชายฝั่ง/ชายแดน)
 - **ข้อความภาษาอังกฤษ:** `title_en` หายไป 789 รายการ และ `description_en` หายไป 8,040 รายการ (ข้อมูลไทยครบกว่า)

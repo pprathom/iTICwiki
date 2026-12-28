@@ -1624,7 +1624,7 @@
         `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 10.6v5.4M12 7.4v.2" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>` +
         `<div><strong>อ่านก่อนใช้ตัวเลข:</strong> ทุกกราฟนับเป็น <b>จำนวนรายงาน (records)</b> หลัง dedupe ด้วย <code>eid</code> ` +
         `(${fmtNum(k.rawRows)} แถวดิบ → ${fmtNum(k.records)} รายงาน) ไม่ใช่จำนวนเหตุการณ์เชิงกายภาพ · ` +
-        `<code>stop</code> ของ ${fmtNum(k.defaultStopRecords)} รายงาน (${pctText(k.defaultStopShare)}) เป็นค่าเริ่มต้น <code>start + 60 นาที</code> ไม่ใช่เวลาสิ้นสุดจริง · ` +
+        `<code>stop</code> ของ ${fmtNum(k.defaultStopRecords)} รายงาน (${pctText(k.defaultStopShare)}) ไม่ระบุเวลาสิ้นสุด (โปรแกรมกรอกตั้งค่า default ไว้ <code>start + 60 นาที</code>) · ` +
         `ข้อมูลครอบคลุม ${esc(thaiDate(k.firstStart))} – ${esc(thaiDate(k.lastStart))} (${fmtNum(k.days)} วัน) · ตัวเลขขึ้นกับผู้รายงานแต่ละหน่วยงาน (อคติผู้รายงาน)</div>`;
     }
 
@@ -1636,8 +1636,8 @@
         { label: 'จังหวัด', value: fmtNum(k.provinces), unit: 'จังหวัด', sub: `+ ไม่ทราบพื้นที่ ${fmtNum(k.unknownProvince)} รายการ`, tone: 'province' },
         { label: 'ผู้รายงาน', value: fmtNum(k.contributors), unit: 'แหล่ง', sub: 'contributor ไม่ซ้ำ (เช่น RVP, DOH Admin)', tone: 'month' },
         { label: 'วันที่มีรายงาน', value: fmtNum(k.days), unit: 'วัน', sub: `${esc(thaiDate(k.firstStart, { day: 'numeric', month: 'short', year: '2-digit' }))} – ${esc(thaiDate(k.lastStart, { day: 'numeric', month: 'short', year: '2-digit' }))}`, tone: 'accent' },
-        { label: 'stop ค่าเริ่มต้น 60 นาที', value: pctText(k.defaultStopShare), unit: '', sub: `${fmtNum(k.defaultStopRecords)} รายงาน — ไม่ใช่วันที่สิ้นสุดจริง`, tone: 'warn' },
-        { label: 'รายงานอัปเดต', value: pctText(k.updateShare), unit: '', sub: `${fmtNum(k.updateRecords)} รายงานมี stop ต่างจากค่าเริ่มต้น`, tone: 'good' },
+        { label: 'ไม่ระบุเวลาสิ้นสุด', value: pctText(k.defaultStopShare), unit: '', sub: `${fmtNum(k.defaultStopRecords)} รายงาน — ใช้ค่า default 60 นาที`, tone: 'warn' },
+        { label: 'รายงานอัปเดต', value: pctText(k.updateShare), unit: '', sub: `${fmtNum(k.updateRecords)} รายงานมีคำว่าคืบหน้า/อัปเดตในหัวเรื่อง`, tone: 'good' },
         { label: 'hotspot ว่าง', value: fmtNum(k.hotspotEmpty), unit: 'รายงาน', sub: 'สกัดชื่อสถานที่จากหัวเรื่องไม่ได้', tone: 'muted' },
       ];
       kpi.innerHTML = items.map((it) => (
@@ -1660,7 +1660,7 @@
       const rows = [
         ['รายงานหลัง dedupe', `${fmtNum(k.records)} รายงาน`, `จาก ${fmtNum(k.rawRows)} แถวดิบ (ตัดแถวซ้ำเป๊ะ ${fmtNum(k.exactDuplicates)} · eid ขัดแย้ง ${fmtNum(k.conflictingEids)})`],
         ['stop ค่าเริ่มต้น (start + 60 นาที)', `${fmtNum(k.defaultStopRecords)} (${pctText(k.defaultStopShare)})`, 'ห้ามใช้ duration_min เป็นระยะเวลาเหตุการณ์จริง'],
-        ['รายงานอัปเดต (stop ต่างจากค่าเริ่มต้น)', `${fmtNum(k.updateRecords)} (${pctText(k.updateShare)})`, 'มีเวลาอัปเดตมากกว่า 1 ครั้ง'],
+        ['รายงานอัปเดต (คืบหน้า/อัปเดต)', `${fmtNum(k.updateRecords)} (${pctText(k.updateShare)})`, 'นับจากหัวเรื่อง'],
         ['จังหวัดไม่ทราบ / พิกัดไม่ถูกต้อง', `${fmtNum(k.unknownProvince)} รายการ`, 'พิกัดนอกประเทศหรือ 0,0 — ไม่แสดงบนแผนที่'],
         ['hotspot ว่าง', `${fmtNum(k.hotspotEmpty)} รายการ`, 'ไม่พบชื่อสถานที่ในหัวเรื่อง'],
         ['สภาพผ่านได้ (น้ำท่วม)', pass || '—', 'สกัดจากข้อความรายงาน (เฉพาะรายงานน้ำท่วม)'],

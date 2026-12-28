@@ -1693,3 +1693,6 @@ body[data-view="dashboard"] #sidebarBtn { display: none; }
 
 .dot.cat-knowledge, .lg-knowledge { background: #f472b6; }
 .graph-svg .node.cat-knowledge .dot { fill: #f472b6; }
+
+.dot.cat-topic, .lg-topic { background: #fb923c; }
+.graph-svg .node.cat-topic .dot { fill: #fb923c; }

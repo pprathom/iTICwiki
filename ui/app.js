@@ -19,9 +19,9 @@
   const graphLinks = DATA.graph.links;
   const nodeById = new Map(graphNodes.map((n) => [n.id, n]));
 
-  const CAT_ORDER = ['index', 'core', 'knowledge', 'type', 'province', 'month'];
+  const CAT_ORDER = ['index', 'core', 'topic', 'knowledge', 'type', 'province', 'month'];
   const CAT_LABEL = {
-    index: 'ดัชนี', core: 'หน้าหลัก', knowledge: 'ความรู้และแหล่งข้อมูล', type: 'ประเภทเหตุการณ์',
+    index: 'ดัชนี', core: 'หน้าหลัก', topic: 'หน้าเรื่อง', knowledge: 'ความรู้และแหล่งข้อมูล', type: 'ประเภทเหตุการณ์',
     province: 'จังหวัด', month: 'เดือน', unknown: 'อื่น ๆ',
   };
 
@@ -776,6 +776,10 @@
     const all = Object.values(pages);
     const groups = [
       {
+        key: 'topics', title: 'หน้าเรื่อง',
+        items: all.filter((p) => p.id.startsWith('topics/')).map((p) => p.id).sort(),
+      },
+      {
         key: 'main', title: 'ภาพรวมและคู่มือ',
         items: ['index.md', 'overview.md', 'schema.md', 'hotspots.md', 'sources.md', 'log.md'].filter((id) => pages[id]),
       },
@@ -1115,6 +1119,9 @@
     fn.className = 'doc-footnote';
     fn.innerHTML = `ข้อมูลเหตุการณ์: มูลนิธิ iTIC (CC BY 4.0) · หน้านี้สร้างอัตโนมัติโดย <code>scripts/build_wiki.py</code> · ไฟล์ <code>wiki/${esc(p.id)}</code>` +
       (upd ? ` · อัปเดต ${esc(upd)}` : '') + ' · ห้ามแก้ไฟล์นี้ด้วยมือ';
+    if (p.category === 'topic') {
+      fn.textContent = 'หน้าเรื่อง · ไฟล์ wiki/' + p.id + (upd ? ' · อัปเดต ' + upd : '');
+    }
     if (p.category === 'knowledge') {
       fn.textContent = 'มูลนิธิ iTIC · หน้าความรู้ · ไฟล์ wiki/' + p.id + (upd ? ' · อัปเดต ' + upd : '');
     }

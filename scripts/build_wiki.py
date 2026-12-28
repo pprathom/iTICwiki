@@ -1753,6 +1753,15 @@ def link_knowledge() -> None:
         write_text(path, f"{text}\n\n## ความรู้และแหล่งข้อมูล\n\n- [แหล่งข้อมูล API และองค์กร]({href})\n")
 
 
+def link_topics() -> None:
+    """Link reviewed/draft story pages in wiki/topics/ from the entry points."""
+    if not (WIKI / "topics" / "index.md").exists():
+        return
+    for path, href in ((WIKI / "index.md", "topics/index.md"), (ROOT / "llms.txt", "wiki/topics/index.md")):
+        text = path.read_text(encoding="utf-8").rstrip()
+        write_text(path, f"{text}\n\n## หน้าเรื่อง\n\n- [หน้าเรื่องทั้งหมด]({href})\n")
+
+
 def write_ui_data(stats: dict, df: pd.DataFrame) -> None:
     import posixpath
     from urllib.parse import unquote
@@ -1773,6 +1782,8 @@ def write_ui_data(stats: dict, df: pd.DataFrame) -> None:
         fm, body = item["fm"], item["body"]
         if pid in ("index.md",) or pid.endswith("/index.md"):
             category = "index"
+        elif pid.startswith("topics/"):
+            category = "topic"
         elif pid.startswith("knowledge/"):
             category = "knowledge"
         elif pid.startswith("types/"):
@@ -1923,6 +1934,7 @@ def main() -> int:
     write_agents_md(stats)
     write_readme(stats)
     link_knowledge()
+    link_topics()
     write_log(stats)
     write_ui_data(stats, df)
 

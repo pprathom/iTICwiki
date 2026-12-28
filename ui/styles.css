@@ -1690,3 +1690,6 @@ body[data-view="dashboard"] #sidebarBtn { display: none; }
   .dash-chart.h-480 { height: 390px; }
   .kpi-value { font-size: 22px; }
 }
+
+.dot.cat-knowledge, .lg-knowledge { background: #f472b6; }
+.graph-svg .node.cat-knowledge .dot { fill: #f472b6; }

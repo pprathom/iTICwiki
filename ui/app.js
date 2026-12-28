@@ -19,9 +19,9 @@
   const graphLinks = DATA.graph.links;
   const nodeById = new Map(graphNodes.map((n) => [n.id, n]));
 
-  const CAT_ORDER = ['index', 'core', 'type', 'province', 'month'];
+  const CAT_ORDER = ['index', 'core', 'knowledge', 'type', 'province', 'month'];
   const CAT_LABEL = {
-    index: 'ดัชนี', core: 'หน้าหลัก', type: 'ประเภทเหตุการณ์',
+    index: 'ดัชนี', core: 'หน้าหลัก', knowledge: 'ความรู้และแหล่งข้อมูล', type: 'ประเภทเหตุการณ์',
     province: 'จังหวัด', month: 'เดือน', unknown: 'อื่น ๆ',
   };
 
@@ -780,6 +780,11 @@
         items: ['index.md', 'overview.md', 'schema.md', 'hotspots.md', 'queries.md', 'sources.md', 'log.md'].filter((id) => pages[id]),
       },
       {
+        key: 'knowledge', title: 'ความรู้และแหล่งข้อมูล',
+        items: all.filter((p) => p.id.startsWith('knowledge/')).map((p) => p.id)
+          .sort((a, b) => (b === 'knowledge/index.md') - (a === 'knowledge/index.md') || a.localeCompare(b)),
+      },
+      {
         key: 'types', title: 'ประเภทเหตุการณ์',
         items: ['types/index.md', ...all.filter((p) => p.category === 'type')
           .sort((a, b) => ((a.meta.code || 0) - (b.meta.code || 0)) || a.label.localeCompare(b.label, 'th'))
@@ -1105,8 +1110,11 @@
     const upd = p.meta && p.meta.updated ? p.meta.updated : DATA.generatedOn;
     const fn = document.createElement('div');
     fn.className = 'doc-footnote';
-    fn.innerHTML = `หน้านี้สร้างอัตโนมัติโดย <code>scripts/build_wiki.py</code> · ไฟล์ <code>wiki/${esc(p.id)}</code>` +
+    fn.innerHTML = `ข้อมูลเหตุการณ์: มูลนิธิ iTIC (CC BY 4.0) · หน้านี้สร้างอัตโนมัติโดย <code>scripts/build_wiki.py</code> · ไฟล์ <code>wiki/${esc(p.id)}</code>` +
       (upd ? ` · อัปเดต ${esc(upd)}` : '') + ' · ห้ามแก้ไฟล์นี้ด้วยมือ';
+    if (p.category === 'knowledge') {
+      fn.textContent = 'มูลนิธิ iTIC · หน้าความรู้ · ไฟล์ wiki/' + p.id + (upd ? ' · อัปเดต ' + upd : '');
+    }
     article.appendChild(fn);
 
     renderContext(p);

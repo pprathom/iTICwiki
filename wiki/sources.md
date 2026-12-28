@@ -26,7 +26,7 @@ updated: "2026-12-28"
 | ไฟล์ | ขนาด | SHA-256 (16 ตัวแรก) |
 | --- | --- | --- |
 | `derived/incidents_clean.parquet` | 13,522,369 bytes | `c2545a9f3d0c3a91…` |
-| `derived/incidents_clean.csv.gz` | 8,309,902 bytes | `3ab8ef6102884cc6…` |
+| `derived/incidents_clean.csv.gz` | 8,309,902 bytes | `69d3d00a8085ec23…` |
 | `derived/stats.json` | 75,795 bytes | `f3370a4442fa41ed…` |
 
 - `derived/incidents_clean.parquet` — ตารางหลัก 68,012 แถว (1 แถว/1 eid) ดู schema ที่ [schema.md](schema.md)

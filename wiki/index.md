@@ -84,3 +84,7 @@ wiki/types/      index.md + 18 หน้า
 wiki/provinces/  index.md + 77 จังหวัด + unknown
 wiki/months/     index.md + 11 เดือน
 ```
+
+## ความรู้และแหล่งข้อมูล
+
+- [แหล่งข้อมูล API และองค์กร](knowledge/index.md)

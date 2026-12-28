@@ -60,6 +60,6 @@ python scripts/build_wiki.py --input data/incidents/event2026.csv
 2. **`stop` ส่วนใหญ่เป็นค่าเริ่มต้น 60 นาที** — ใช้ `start` วิเคราะห์เวลาและอย่าตีความ `duration_min` เป็นระยะเวลาจริง
 3. ข้อมูลครอบคลุม ม.ค.–พ.ย. 2026 เท่ากับ 11 เดือน (ไม่ครบปี)
 4. จังหวัดมาจาก spatial join กับขอบเขตจังหวัดแบบ simplified; 123 รายการระบุจังหวัดไม่ได้
-5. รหัสประเภท/ชื่อประเภทและ hotspot อนุมานจากข้อความในหัวเรื่องอัตโนมัติ ไม่มี data dictionary ทางการ
+5. รหัสประเภท/ชื่อประเภทและ hotspot อนุมานจากข้อความในหัวเรื่องอัตโนมัติ รหัส 1–15 เทียบกับ `scripts/data/event_code.csv` ได้
 
 รายละเอียดเพิ่มเติม: [wiki/schema.md](wiki/schema.md), [wiki/sources.md](wiki/sources.md), [wiki/queries.md](wiki/queries.md)

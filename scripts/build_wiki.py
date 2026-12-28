@@ -806,7 +806,7 @@ def write_type_pages(df: pd.DataFrame, stats: dict) -> None:
         frontmatter(page_type="index", generated=True, section="types", updated=TODAY),
         "# ประเภทเหตุการณ์ทั้งหมด (Incident types)\n",
         f"ข้อมูลมีรหัสประเภท (`type`) ทั้งหมด {len(stats['by_type'])} รหัส รวม {fmt(total)} รายงานหลัง dedupe "
-        "ชื่อประเภทและคำอธิบายสรุปจากรูปแบบหัวเรื่องในข้อมูล (ไม่มี data dictionary ทางการแนบมา)\n",
+        "ชื่อประเภทและคำอธิบายสรุปจากรูปแบบหัวเรื่องในข้อมูล (รหัสทางการดูใน [schema](../schema.md))\n",
         "> หมายเหตุ: รหัสประเภทที่ไม่มีในข้อมูล (เช่น 4, 17) ไม่ปรากฏในชุดข้อมูลนี้\n",
         md_table(["รหัส", "ประเภท", "English", "จำนวน", "สัดส่วน", "มัธยฐานระยะเวลา (นาที)", "จังหวัดที่พบบ่อยสุด", "ลักษณะโดยสรุป"], rows),
         "\n- [กลับไปหน้า index รวม](../index.md)\n",
@@ -1113,7 +1113,7 @@ def write_overview(df: pd.DataFrame, stats: dict) -> None:
         f"- **ระยะเวลาผิดปกติ:** duration ติดลบ {fmt(q['negative_duration_records'])} รายการ, ยาวกว่า 7 วัน {fmt(q['duration_gt_7d_records'])} รายการ (ส่วนใหญ่เป็นน้ำท่วม/แผนงานล่วงหน้า/ข้อมูลค้าง)\n"
         "- **อคติของผู้รายงาน:** เช่น RVP และ DOH Admin ส่งข้อมูลเฉพาะบางพื้นที่/บางประเภท; ตัวเลขจึงบอก 'จำนวนรายงาน' ไม่ใช่ความถี่ที่แท้จริงของเหตุการณ์\n"
         "- **ช่วงเวลา:** ข้อมูลเริ่ม 2026-01-01 ถึง 2026-11-30 (ยังไม่ครบปี 2026)\n"
-        "- **รหัสประเภท:** อนุมานจากคำนำหน้าหัวเรื่อง ไม่มี data dictionary ทางการในไฟล์\n",
+        "- **รหัสประเภท:** ชื่อในวิกิอนุมานจากหัวเรื่อง รหัสทางการอยู่ในตารางท้ายหน้า schema\n",
         "\n## วิธีเริ่มใช้งาน\n",
         "- อยากรู้ความหมายของแต่ละคอลัมน์/รหัสประเภท → [schema.md](schema.md)\n"
         "- อยากดึงข้อมูลเอง (SQL/Python) → [queries.md](queries.md) และ `derived/incidents_clean.parquet`\n"
@@ -1169,7 +1169,7 @@ def write_schema_page(stats: dict) -> None:
             ["`hotspot`", "string", "`title_place` ที่ปรับมาตรฐาน: ตัดขาเข้า/ขาออก, ตัดวงเล็บชื่ออื่น, ยุบเลขทางหลวงเป็น 'ทางหลวง N'; ค่าว่าง = ไม่ระบุสถานที่"],
         ]),
         "\n## 3) รหัสประเภทเหตุการณ์ (`type`)\n",
-        "รหัสและชื่อประเภทอนุมานจากคำนำหน้าหัวเรื่องที่พบในข้อมูล (ไม่ได้มาจาก data dictionary ทางการ) — ตรวจสอบตัวอย่างได้ในหน้าแต่ละประเภท\n",
+        "ชื่อประเภทในวิกิอนุมานจากคำนำหน้าหัวเรื่อง ส่วนรหัสทางการ 1–15 ดูตารางด้านล่าง (16, 18, 19, 20 ไม่อยู่ในไฟล์รหัส) — ตรวจสอบตัวอย่างได้ในหน้าแต่ละประเภท\n",
         md_table(["รหัส", "ประเภท", "English", "จำนวน", "สัดส่วน"], trows),
         "\n## 4) กฎการทำความสะอาด (ลำดับที่สคริปต์ทำ)\n",
         f"1. อ่าน CSV แบบ `utf-8-sig`: ได้ {fmt(stats['meta']['raw_rows'])} แถว\n"
@@ -1186,6 +1186,9 @@ def write_schema_page(stats: dict) -> None:
         "- ประเภทและ hotspot เป็นการจัดหมวดจากข้อความอัตโนมัติ อาจมีคลาดเคลื่อน\n"
         "\n- [กลับไปภาพรวม](overview.md) | [คู่มือ query](queries.md)\n",
     ]
+    codes = pd.read_csv(ROOT / "scripts" / "data" / "event_code.csv", dtype=str)
+    text.append("\n## รหัสเหตุการณ์ทางการ\n\nที่มา: [event_code.csv](https://traffic.longdo.com/feed/doc/event_code.csv)\n\n"
+                + md_table(["รหัส", "ชื่อ", "TIS-2604", "ISO-14819", "ISO-14819 cancel"], codes.values.tolist()))
     write_text(WIKI / "schema.md", "\n".join(text))
 
 
@@ -1582,7 +1585,7 @@ python scripts/build_wiki.py --input data/incidents/event2026.csv
 2. **`stop` ส่วนใหญ่เป็นค่าเริ่มต้น 60 นาที** — ใช้ `start` วิเคราะห์เวลาและอย่าตีความ `duration_min` เป็นระยะเวลาจริง
 3. ข้อมูลครอบคลุม ม.ค.–พ.ย. 2026 เท่ากับ 11 เดือน (ไม่ครบปี)
 4. จังหวัดมาจาก spatial join กับขอบเขตจังหวัดแบบ simplified; {q['unknown_province_records']:,} รายการระบุจังหวัดไม่ได้
-5. รหัสประเภท/ชื่อประเภทและ hotspot อนุมานจากข้อความในหัวเรื่องอัตโนมัติ ไม่มี data dictionary ทางการ
+5. รหัสประเภท/ชื่อประเภทและ hotspot อนุมานจากข้อความในหัวเรื่องอัตโนมัติ รหัส 1–15 เทียบกับ `scripts/data/event_code.csv` ได้
 
 รายละเอียดเพิ่มเติม: [wiki/schema.md](wiki/schema.md), [wiki/sources.md](wiki/sources.md), [wiki/queries.md](wiki/queries.md)
 """
@@ -1757,6 +1760,15 @@ def build_dashboard_payload(df: pd.DataFrame, stats: dict) -> dict:
     }
 
 
+def link_knowledge() -> None:
+    """Link hand-written wiki/knowledge/ pages from the generated entry points."""
+    if not (WIKI / "knowledge" / "index.md").exists():
+        return
+    for path, href in ((WIKI / "index.md", "knowledge/index.md"), (ROOT / "llms.txt", "wiki/knowledge/index.md")):
+        text = path.read_text(encoding="utf-8").rstrip()
+        write_text(path, f"{text}\n\n## ความรู้และแหล่งข้อมูล\n\n- [แหล่งข้อมูล API และองค์กร]({href})\n")
+
+
 def write_ui_data(stats: dict, df: pd.DataFrame) -> None:
     import posixpath
     from urllib.parse import unquote
@@ -1777,6 +1789,8 @@ def write_ui_data(stats: dict, df: pd.DataFrame) -> None:
         fm, body = item["fm"], item["body"]
         if pid in ("index.md",) or pid.endswith("/index.md"):
             category = "index"
+        elif pid.startswith("knowledge/"):
+            category = "knowledge"
         elif pid.startswith("types/"):
             category = "type"
         elif pid.startswith("provinces/"):
@@ -1924,6 +1938,7 @@ def main() -> int:
     write_llms_txt(stats)
     write_agents_md(stats)
     write_readme(stats)
+    link_knowledge()
     write_log(stats)
     write_ui_data(stats, df)
 

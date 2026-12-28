@@ -41,3 +41,7 @@
 - `derived/incidents_clean.csv.gz` — gzip CSV copy
 - `derived/stats.json` — all aggregates used to build the wiki
 - `ui/data.js` — UI payload (pages, link graph, dashboard aggregates + province GeoJSON for the map); open `ui/index.html` for reader / knowledge graph / dashboard
+
+## ความรู้และแหล่งข้อมูล
+
+- [แหล่งข้อมูล API และองค์กร](wiki/knowledge/index.md)

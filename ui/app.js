@@ -1061,7 +1061,8 @@
     renderBreadcrumb(p);
 
     const article = $('#doc');
-    article.innerHTML = marked.parse(p.body || '');
+    // wiki bodies contain text from public reports: always sanitize
+    article.innerHTML = DOMPurify.sanitize(marked.parse(p.body || ''));
     article.querySelectorAll('table').forEach((t) => {
       const wrap = document.createElement('div');
       wrap.className = 'table-wrap';

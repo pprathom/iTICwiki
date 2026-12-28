@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import html
 import json
 import re
 import sys
@@ -206,6 +207,7 @@ def esc(value) -> str:
     except (TypeError, ValueError):
         pass
     s = str(value).replace("\r", " ").replace("\n", " ")
+    s = html.escape(s, quote=False)  # source text is untrusted
     s = s.replace("|", "\\|")
     return re.sub(r"\s+", " ", s).strip()
 
@@ -252,7 +254,7 @@ def snippet(text, limit=180) -> str:
     s = re.sub(r"\s+", " ", str(text or "")).strip()
     if len(s) > limit:
         s = s[: limit - 1].rstrip() + "…"
-    return s.replace("|", "\\|")
+    return s  # md_table() escapes every cell; escaping here would double it
 
 
 def frontmatter(**kw) -> str:
@@ -381,6 +383,66 @@ def extract_place(title) -> str:
     return re.sub(r"\s+", " ", t).strip()
 
 
+def place_kind(name: str) -> str:
+    road = ("ถนน", "ทางหลวง", "ซอย", "สะพาน", "แยก", "อุโมงค์", "ทางด่วน", "ทางพิเศษ")
+    return "ถนน/จุดจราจร" if name.startswith(road) else "พื้นที่/อื่น ๆ"
+
+
+# Heuristic thresholds: validate against real data before quoting the results.
+FLOOD_LINK_M, FLOOD_LINK_HOURS = 200, 48
+AREA_LINK_M = 10_000
+
+
+def link_clusters(df: pd.DataFrame, max_m: float, max_hours: float | None = None) -> pd.Series:
+    """Single-linkage clusters by distance (and start-time gap). Returns smallest eid per cluster."""
+    d = df.sort_values(["start", "eid"], kind="mergesort")
+    lat = np.radians(d["latitude"].to_numpy(float))
+    lon = np.radians(d["longitude"].to_numpy(float))
+    hrs = ((d["start"] - d["start"].min()).dt.total_seconds() / 3600).to_numpy()
+    ok = d["geo_valid"].to_numpy(bool)
+    parent = list(range(len(d)))
+
+    def find(i):
+        while parent[i] != i:
+            parent[i] = parent[parent[i]]
+            i = parent[i]
+        return i
+
+    first = 0
+    for i in range(len(d)):
+        if max_hours is not None:
+            while hrs[i] - hrs[first] > max_hours:
+                first += 1
+        if not ok[i] or i == first:
+            continue
+        x = (lon[first:i] - lon[i]) * np.cos(lat[i])
+        y = lat[first:i] - lat[i]
+        near = np.nonzero((np.hypot(x, y) * 6_371_000 <= max_m) & ok[first:i])[0]
+        for j in near + first:
+            parent[find(int(j))] = find(i)
+    roots = [find(i) for i in range(len(d))]
+    return d["eid"].groupby(roots).transform("min").reindex(df.index)
+
+
+def add_clusters(df: pd.DataFrame) -> pd.DataFrame:
+    # incident_id: repeated flood reports at one spot share an id; other types stay 1 report = 1 id
+    df["incident_id"] = df["eid"]
+    flood = df[df["type"] == 6]
+    if len(flood):
+        df.loc[flood.index, "incident_id"] = link_clusters(flood, FLOOD_LINK_M, FLOOD_LINK_HOURS)
+
+    # split identical area names that are far apart; roads are long, so keep them whole
+    df["hotspot_site"] = 1
+    areas = df[(df["hotspot"] != "") & df["geo_valid"]]
+    for (name, _), g in areas.groupby(["hotspot", "province_en"]):
+        if place_kind(name) == "ถนน/จุดจราจร" or len(g) < 2:
+            continue
+        cid = link_clusters(g, AREA_LINK_M)
+        rank = {c: n for n, c in enumerate(cid.value_counts().index, 1)}
+        df.loc[g.index, "hotspot_site"] = cid.map(rank)
+    return df
+
+
 def normalize_hotspot(place: str) -> str:
     s = place.strip()
     s = re.sub(r"\s*\((?:ผ่านได้|ผ่านไม่ได้)\)\s*", " ", s)
@@ -498,6 +560,7 @@ def prepare(input_path: Path) -> tuple[pd.DataFrame, dict]:
     df["type_slug"] = df["type"].map(lambda c: TYPE_META[int(c)]["slug"])
 
     df = assign_provinces(df)
+    df = add_clusters(df)
     df = df.sort_values(["start", "eid"], kind="mergesort").reset_index(drop=True)
 
     raw_meta = {
@@ -568,16 +631,17 @@ def build_stats(df: pd.DataFrame, raw_meta: dict, input_path: Path) -> dict:
 
     hotspots = []
     hsub = df[df["hotspot"] != ""]
-    for name, g in hsub.groupby("hotspot"):
+    # same name in different provinces = different places
+    for (name, prov, site), g in hsub.groupby(["hotspot", "province_en", "hotspot_site"]):
         if len(g) < 2:
             continue
-        hotspot_top_prov = g.loc[g["province_en"] != UNKNOWN_EN, "province_en"].value_counts()
         hotspots.append({
-            "hotspot": name, "records": int(len(g)),
+            "hotspot": name if site == 1 else f"{name} (จุดที่ {site})", "records": int(len(g)),
             "top_type_code": int(g["type"].value_counts().index[0]),
-            "top_province": str(hotspot_top_prov.index[0]) if len(hotspot_top_prov) else UNKNOWN_EN,
+            "top_province": str(prov),
+            "kind": place_kind(name),
         })
-    hotspots.sort(key=lambda h: (-h["records"], h["hotspot"]))
+    hotspots.sort(key=lambda h: (-h["records"], h["hotspot"], h["top_province"]))
     hotspots = hotspots[:100]
 
     passability = {k: int(v) for k, v in df.loc[df["type"] == 6, "passability"].value_counts().items()}
@@ -664,7 +728,7 @@ def write_type_pages(df: pd.DataFrame, stats: dict) -> None:
             "## ตัวเลขสำคัญ\n",
             md_table(["ตัวชี้วัด", "ค่า"], [
                 ["รหัสประเภท (`type`)", code],
-                ["จำนวนเหตุการณ์ (หลัง dedupe ด้วย `eid`)", fmt(n)],
+                ["จำนวนรายงาน (หลัง dedupe ด้วย `eid`)", fmt(n)],
                 ["สัดส่วนของทั้งหมด", pct(n, total)],
                 ["อันดับความถี่", rank],
                 ["จังหวัดที่พบบ่อยสุด", f"{province_link(top_prov.index[0], prefix='../')} ({fmt(top_prov.iloc[0])})" if len(top_prov) else "—"],
@@ -722,6 +786,13 @@ def write_type_pages(df: pd.DataFrame, stats: dict) -> None:
                      f"WHERE type = {code}\nORDER BY start DESC\nLIMIT 20;\n```\n")
         parts.append("\n## หน้าอื่นที่เกี่ยวข้อง\n")
         parts.append(f"- [ประเภทเหตุการณ์ทั้งหมด](index.md)\n- [ภาพรวมข้อมูล](../overview.md)\n- [นิยามข้อมูลและรหัสประเภท](../schema.md)\n- [จังหวัดทั้งหมด](../provinces/index.md)\n- [แนวโน้มรายเดือน](../months/index.md)\n")
+        if code == 6 and len(g):
+            by_m = g.groupby("month").agg(r=("eid", "size"), i=("incident_id", "nunique"))
+            parts.append("\n## รายงานเทียบกับเหตุการณ์โดยประมาณ\n")
+            parts.append(f"รายงานจุดเดิม (ห่างไม่เกิน {FLOOD_LINK_M} ม. และเวลาเริ่มห่างไม่เกิน {FLOOD_LINK_HOURS} ชม.) "
+                         f"นับเป็นเหตุการณ์เดียว: {fmt(len(g))} รายงาน ≈ {fmt(g['incident_id'].nunique())} เหตุการณ์ (ค่าประมาณ)\n")
+            parts.append(md_table(["เดือน", "รายงาน", "เหตุการณ์ (ประมาณ)"],
+                                  [[month_link(m, "../"), fmt(int(v.r)), fmt(int(v.i))] for m, v in by_m.iterrows()]))
         write_text(WIKI / "types" / f"{meta['slug']}.md", "\n".join(parts))
 
     # types/index.md
@@ -734,7 +805,7 @@ def write_type_pages(df: pd.DataFrame, stats: dict) -> None:
     text = [
         frontmatter(page_type="index", generated=True, section="types", updated=TODAY),
         "# ประเภทเหตุการณ์ทั้งหมด (Incident types)\n",
-        f"ข้อมูลมีรหัสประเภท (`type`) ทั้งหมด {len(stats['by_type'])} รหัส รวม {fmt(total)} เหตุการณ์หลัง dedupe "
+        f"ข้อมูลมีรหัสประเภท (`type`) ทั้งหมด {len(stats['by_type'])} รหัส รวม {fmt(total)} รายงานหลัง dedupe "
         "ชื่อประเภทและคำอธิบายสรุปจากรูปแบบหัวเรื่องในข้อมูล (ไม่มี data dictionary ทางการแนบมา)\n",
         "> หมายเหตุ: รหัสประเภทที่ไม่มีในข้อมูล (เช่น 4, 17) ไม่ปรากฏในชุดข้อมูลนี้\n",
         md_table(["รหัส", "ประเภท", "English", "จำนวน", "สัดส่วน", "มัธยฐานระยะเวลา (นาที)", "จังหวัดที่พบบ่อยสุด", "ลักษณะโดยสรุป"], rows),
@@ -920,7 +991,7 @@ def write_month_pages(df: pd.DataFrame, stats: dict) -> None:
     text = [
         frontmatter(page_type="index", generated=True, section="months", updated=TODAY),
         "# แนวโน้มรายเดือน (Months)\n",
-        f"ข้อมูลครอบคลุม {len(months)} เดือน ({months[0]} ถึง {months[-1]}) รวม {fmt(total)} เหตุการณ์หลัง dedupe\n",
+        f"ข้อมูลครอบคลุม {len(months)} เดือน ({months[0]} ถึง {months[-1]}) รวม {fmt(total)} รายงานหลัง dedupe\n",
         md_table(["เดือน", "จำนวน", "สัดส่วน", "เปลี่ยนแปลงจากเดือนก่อน", "ประเภทสูงสุด", "จังหวัดสูงสุด"], rows),
         "\n- [กลับไปหน้า index รวม](../index.md)\n",
     ]
@@ -931,17 +1002,17 @@ def write_hotspots_page(stats: dict) -> None:
     total = stats["meta"]["records"]
     rows = []
     for i, h in enumerate(stats["top_hotspots"][:60]):
-        rows.append([i + 1, h["hotspot"], fmt(h["records"]), pct(h["records"], total),
+        rows.append([i + 1, h["hotspot"], h["kind"], fmt(h["records"]), pct(h["records"], total),
                      type_link(h["top_type_code"]), province_link(h["top_province"])])
     text = [
         frontmatter(page_type="hotspots", generated=True, records=total, updated=TODAY, source="derived/stats.json"),
         "# สถานที่/เส้นทางที่พบบ่อยที่สุด (Hotspots)\n",
         "> **สรุปสั้น:** ตารางนี้จัดอันดับสถานที่/เส้นทางจากส่วนที่เหลือของหัวเรื่องหลังตัดคำนำหน้าประเภทเหตุการณ์ (เช่น 'อุบัติเหตุ', 'รถเสีย', 'น้ำท่วม') "
         "และปรับให้เป็นมาตรฐาน (ตัดทิศทาง ขาเข้า/ขาออก, ตัดวงเล็บชื่อถนนอื่น, ยุบเลขทางหลวง)\n",
-        f"- คำนวณจาก {fmt(total)} เหตุการณ์หลัง dedupe; รายการที่ไม่มีชื่อสถานที่ในหัวเรื่อง ({fmt(stats['quality']['hotspot_empty_records'])} รายการ) ไม่ถูกนับ\n"
+        f"- คำนวณจาก {fmt(total)} รายงานหลัง dedupe; รายการที่ไม่มีชื่อสถานที่ในหัวเรื่อง ({fmt(stats['quality']['hotspot_empty_records'])} รายการ) ไม่ถูกนับ\n"
         "- เป็นการนับ *จำนวนรายการที่รายงาน* ไม่ใช่จำนวนเหตุการณ์ไม่ซ้ำกันทางกายภาพ และสะท้อนความครอบคลุมของผู้รายงาน\n"
         "- ดูค่าดิบทั้งหมดได้ใน `derived/stats.json` (คีย์ `top_hotspots`, 100 อันดับ) หรือคอลัมน์ `hotspot` ใน `derived/incidents_clean.parquet`\n",
-        md_table(["อันดับ", "สถานที่/เส้นทาง", "จำนวน", "สัดส่วน", "ประเภทเด่น", "จังหวัดเด่น"], rows),
+        md_table(["อันดับ", "สถานที่/เส้นทาง", "ลักษณะ", "จำนวน", "สัดส่วน", "ประเภทเด่น", "จังหวัด"], rows),
         "\n- [ภาพรวมข้อมูล](overview.md)\n- [ประเภทเหตุการณ์ทั้งหมด](types/index.md)\n- [จังหวัดทั้งหมด](provinces/index.md)\n",
     ]
     write_text(WIKI / "hotspots.md", "\n".join(text))
@@ -966,7 +1037,7 @@ def write_overview(df: pd.DataFrame, stats: dict) -> None:
         frontmatter(page_type="overview", generated=True, updated=TODAY, source=meta["input_path"],
                     records=total, start=meta["first_start"], end=meta["last_start"]),
         "# ภาพรวมข้อมูลเหตุการณ์จราจร iTIC ปี 2569 (ม.ค.–พ.ย. 2026)\n",
-        f"> **สรุปสั้น:** ชุดข้อมูลมี **{fmt(total)}** เหตุการณ์ไม่ซ้ำ (`eid`) จากรายงานดิบ {fmt(meta['raw_rows'])} แถว "
+        f"> **สรุปสั้น:** ชุดข้อมูลมี **{fmt(total)}** รายงานไม่ซ้ำ (`eid`) จากรายงานดิบ {fmt(meta['raw_rows'])} แถว "
         f"ครอบคลุม {meta['first_start'][:10]} ถึง {meta['last_start'][:10]} รวม {meta['n_days']} วัน, "
         f"{meta['n_types']} ประเภทเหตุการณ์, {meta['n_provinces']} จังหวัด และ {meta['n_contributors']} ผู้รายงาน\n",
         f"เหตุการณ์ประเภทที่พบบ่อยที่สุดคือ **{type_link(top_type['code'], label=type_label(top_type['code']))}** ({fmt(top_type['records'])} รายการ, {pct(top_type['records'], total)}) "
@@ -981,7 +1052,7 @@ def write_overview(df: pd.DataFrame, stats: dict) -> None:
             ["รายงานดิบในไฟล์ CSV", fmt(meta["raw_rows"]) + " แถว"],
             ["แถวซ้ำทุกคอลัมน์ (exact duplicates)", fmt(meta["exact_duplicate_rows"])],
             ["eid ที่มีข้อมูลขัดแย้งกัน (เลือกแถวที่ข้อมูลครบที่สุด)", fmt(meta["conflicting_eids"])],
-            ["เหตุการณ์ไม่ซ้ำ (`eid`) หลัง dedupe", fmt(total)],
+            ["รายงานไม่ซ้ำ (`eid`) หลัง dedupe", fmt(total)],
             ["ช่วงวันที่เริ่มเหตุการณ์ (`start`)", f"{meta['first_start']} ถึง {meta['last_start']}"],
             ["จำนวนวันที่มีข้อมูล", fmt(meta["n_days"]) + " วัน"],
             ["จำนวนประเภทเหตุการณ์ (`type`)", meta["n_types"]],
@@ -1283,7 +1354,7 @@ def write_index(stats: dict) -> None:
         frontmatter(page_type="index", generated=True, updated=TODAY, records=total),
         "# iTIC Traffic Incident Wiki — สารบัญ (Index)\n",
         "> **สรุปสั้น:** วิกิสำหรับ LLM/มนุษย์ สรุปข้อมูลเหตุการณ์จราจร iTIC ปี 2026 (ม.ค.–พ.ย.) "
-        f"จาก `data/incidents/event2026.csv` — {fmt(stats['meta']['raw_rows'])} แถวดิบ → **{fmt(total)}** เหตุการณ์ไม่ซ้ำ, "
+        f"จาก `data/incidents/event2026.csv` — {fmt(stats['meta']['raw_rows'])} แถวดิบ → **{fmt(total)}** รายงานไม่ซ้ำ, "
         f"{stats['meta']['n_types']} ประเภท, {stats['meta']['n_provinces']} จังหวัด, {stats['meta']['n_contributors']} ผู้รายงาน\n",
         "## เริ่มอ่านตรงนี้\n",
         "| หน้า | เนื้อหา |\n| --- | --- |\n"
@@ -1363,7 +1434,7 @@ def write_llms_txt(stats: dict) -> None:
     meta = stats["meta"]
     text = f"""# iTIC Traffic Incident Wiki (2026)
 
-> วิกิสำหรับ LLM/Machine-readable สรุปข้อมูลเหตุการณ์จราจร iTIC ปี 2026 (ม.ค.–พ.ย.) จาก data/incidents/event2026.csv: {meta['raw_rows']:,} แถวดิบ → {meta['records']:,} เหตุการณ์ไม่ซ้ำ (eid), {meta['n_types']} ประเภท, {meta['n_provinces']} จังหวัด, {meta['n_contributors']} ผู้รายงาน. ข้อมูลเป็นรายงานเหตุการณ์ ไม่ใช่สถิติความถี่ที่สุ่มตัวอย่าง; stop ส่วนใหญ่เป็นค่าเริ่มต้น 60 นาที.
+> วิกิสำหรับ LLM/Machine-readable สรุปข้อมูลเหตุการณ์จราจร iTIC ปี 2026 (ม.ค.–พ.ย.) จาก data/incidents/event2026.csv: {meta['raw_rows']:,} แถวดิบ → {meta['records']:,} รายงานไม่ซ้ำ (eid), {meta['n_types']} ประเภท, {meta['n_provinces']} จังหวัด, {meta['n_contributors']} ผู้รายงาน. ข้อมูลเป็นรายงานเหตุการณ์ ไม่ใช่สถิติความถี่ที่สุ่มตัวอย่าง; stop ส่วนใหญ่เป็นค่าเริ่มต้น 60 นาที.
 
 ## Core
 - [Index](wiki/index.md): สารบัญทุกหน้า
@@ -1455,7 +1526,7 @@ def write_readme(stats: dict) -> None:
 (raw → derived → wiki) หน้าวิกิทุกหน้าสร้างอัตโนมัติจากสคริปต์เดียว
 
 ## ตัวเลข ณ build ล่าสุด ({TODAY})
-- ข้อมูลดิบ **{meta['raw_rows']:,}** แถว → **{meta['records']:,}** เหตุการณ์ไม่ซ้ำ (`eid`) หลังลบแถวซ้ำ ({meta['exact_duplicate_rows']:,} แถว) และรวม `eid` ขัดแย้ง ({meta['conflicting_eids']})
+- ข้อมูลดิบ **{meta['raw_rows']:,}** แถว → **{meta['records']:,}** รายงานไม่ซ้ำ (`eid`) หลังลบแถวซ้ำ ({meta['exact_duplicate_rows']:,} แถว) และรวม `eid` ขัดแย้ง ({meta['conflicting_eids']})
 - ครอบคลุม **{meta['first_start'][:10]} ถึง {meta['last_start'][:10]}** ({meta['n_days']} วัน), **{meta['n_types']}** ประเภทเหตุการณ์, **{meta['n_provinces']}** จังหวัด, **{meta['n_contributors']}** ผู้รายงาน
 - `stop` เป็นค่าเริ่มต้น 60 นาที {q['default_stop_records']:,} รายการ ({q['default_stop_share']*100:.1f}%) — ไม่ใช่เวลาสิ้นสุดจริง
 - รายงานอัปเดต ('คืบหน้า') {q['update_records']:,} รายการ ({q['update_share']*100:.1f}%); พิกัดไม่ถูกต้อง/นอกประเทศ {q['invalid_geo_records']:,} รายการ
@@ -1631,7 +1702,7 @@ def build_dashboard_payload(df: pd.DataFrame, stats: dict) -> dict:
     daily_out = [{"d": d, "n": int(daily_series[d]), "r": round(float(roll7[d]), 1)} for d in full_days]
 
     hotspots_out = [
-        {"name": h["hotspot"], "records": int(h["records"]),
+        {"name": f'{h["hotspot"]} ({PROVINCE_META[h["top_province"]][0] if h["top_province"] in PROVINCE_META else UNKNOWN_TH})', "records": int(h["records"]),
          "typeCode": int(h["top_type_code"]) if h.get("top_type_code") is not None else None,
          "typeTh": TYPE_META[int(h["top_type_code"])]["th"] if h.get("top_type_code") is not None else ""}
         for h in stats["top_hotspots"][:15]
@@ -1826,7 +1897,7 @@ def main() -> int:
         "province_th", "province_en", "region_th", "province_slug",
         "duration_min", "stop_is_default", "passability", "is_update",
         "start_date", "month", "hour", "weekday_num", "weekday_th",
-        "title_place", "hotspot", "geo_valid",
+        "title_place", "hotspot", "hotspot_site", "incident_id", "geo_valid",
     ]
     out_df = df[out_cols].copy()
     out_df.to_parquet(DERIVED / "incidents_clean.parquet", index=False)

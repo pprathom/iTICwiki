@@ -777,7 +777,7 @@
     const groups = [
       {
         key: 'main', title: 'ภาพรวมและคู่มือ',
-        items: ['index.md', 'overview.md', 'schema.md', 'hotspots.md', 'queries.md', 'sources.md', 'log.md'].filter((id) => pages[id]),
+        items: ['index.md', 'overview.md', 'schema.md', 'hotspots.md', 'sources.md', 'log.md'].filter((id) => pages[id]),
       },
       {
         key: 'knowledge', title: 'ความรู้และแหล่งข้อมูล',
@@ -785,19 +785,19 @@
           .sort((a, b) => (b === 'knowledge/index.md') - (a === 'knowledge/index.md') || a.localeCompare(b)),
       },
       {
-        key: 'types', title: 'ประเภทเหตุการณ์',
+        key: 'types', title: 'ภาคผนวก: ประเภทเหตุการณ์', collapsed: true,
         items: ['types/index.md', ...all.filter((p) => p.category === 'type')
           .sort((a, b) => ((a.meta.code || 0) - (b.meta.code || 0)) || a.label.localeCompare(b.label, 'th'))
           .map((p) => p.id)].filter((id) => pages[id]),
       },
       {
-        key: 'provinces', title: 'จังหวัด',
+        key: 'provinces', title: 'ภาคผนวก: จังหวัด', collapsed: true,
         items: ['provinces/index.md', ...all.filter((p) => p.category === 'province')
           .sort((a, b) => ((b.records || 0) - (a.records || 0)) || a.label.localeCompare(b.label, 'th'))
           .map((p) => p.id)].filter((id) => pages[id]),
       },
       {
-        key: 'months', title: 'เดือน',
+        key: 'months', title: 'ภาคผนวก: เดือน', collapsed: true,
         items: ['months/index.md', ...all.filter((p) => p.category === 'month')
           .sort((a, b) => String(a.meta.month || '').localeCompare(String(b.meta.month || '')))
           .map((p) => p.id)].filter((id) => pages[id]),
@@ -807,8 +807,9 @@
     let html = '';
     for (const g of groups) {
       const items = g.items.map((id) => pages[id]);
-      html += `<section class="nav-group" data-group="${g.key}">
-        <button type="button" class="nav-group-head" aria-expanded="true">
+      if (g.collapsed) state.collapsedGroups.add(g.key);
+      html += `<section class="nav-group${g.collapsed ? ' collapsed' : ''}" data-group="${g.key}">
+        <button type="button" class="nav-group-head" aria-expanded="${!g.collapsed}">
           <span class="chev">▾</span><span>${esc(g.title)}</span>
           <span class="nav-group-count">${items.length}</span>
         </button>
@@ -1067,7 +1068,9 @@
 
     const article = $('#doc');
     // wiki bodies contain text from public reports: always sanitize
-    article.innerHTML = DOMPurify.sanitize(marked.parse(p.body || ''));
+    article.innerHTML = DOMPurify.sanitize(marked.parse(
+      // query instructions stay in the .md files for AI tools, hidden from human readers
+      (p.body || '').replace(/^## วิธีดึงข้อมูล[\s\S]*?(?=^## |(?![\s\S]))/m, '')));
     article.querySelectorAll('table').forEach((t) => {
       const wrap = document.createElement('div');
       wrap.className = 'table-wrap';

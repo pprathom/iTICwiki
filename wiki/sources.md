@@ -1,7 +1,7 @@
 ---
 page_type: "sources"
 generated: true
-updated: "2026-12-28"
+updated: "2026-12-29"
 ---
 
 # แหล่งข้อมูลและไฟล์ที่สร้าง (Sources & artifacts)
@@ -19,15 +19,15 @@ updated: "2026-12-28"
 | จำนวนแถว | 72,501 แถว (+ header 1 บรรทัด; ฟิลด์มี multiline) |
 | คอลัมน์ | `eid, title, title_en, description, description_en, latitude, longitude, type, start, stop, contributor` |
 | ช่วงข้อมูล | 2026-01-01T00:05:00 ถึง 2026-11-30T23:53:00 |
-| วันที่ build | 2026-12-28 |
+| วันที่ build | 2026-12-29 |
 
 ## ไฟล์ที่สร้าง (derived)
 
 | ไฟล์ | ขนาด | SHA-256 (16 ตัวแรก) |
 | --- | --- | --- |
 | `derived/incidents_clean.parquet` | 13,579,483 bytes | `c245c3fc3d4b768f…` |
-| `derived/incidents_clean.csv.gz` | 8,330,376 bytes | `2b660909744e419c…` |
-| `derived/stats.json` | 76,468 bytes | `dad6be77424126e8…` |
+| `derived/incidents_clean.csv.gz` | 8,330,376 bytes | `08bdb4ca995b84c8…` |
+| `derived/stats.json` | 76,468 bytes | `977ce5a0aa9f0d08…` |
 
 - `derived/incidents_clean.parquet` — ตารางหลัก 68,012 แถว (1 แถว/1 eid) ดู schema ที่ [schema.md](schema.md)
 - `derived/incidents_clean.csv.gz` — สำเนา CSV แบบ gzip

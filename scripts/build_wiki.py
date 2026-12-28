@@ -765,16 +765,7 @@ def write_type_pages(df: pd.DataFrame, stats: dict) -> None:
             md_table(["วัน", "จำนวน", "สัดส่วนของประเภทนี้"],
                      [[d, fmt(int(g["weekday_th"].value_counts().get(d, 0))),
                        pct(int(g["weekday_th"].value_counts().get(d, 0)), n)] for d in WEEKDAY_TH]),
-            "\n## ตัวอย่างเหตุการณ์ล่าสุด (5 รายการ)\n",
         ]
-        samples = g.sort_values(["start", "eid"], ascending=[False, False]).head(5)
-        parts.append(md_table(["eid", "เริ่ม (start)", "จังหวัด", "หัวเรื่อง", "รายละเอียด (ตัดทอน)"],
-                              [[r.eid,
-                                r.start.strftime("%Y-%m-%d %H:%M:%S"),
-                                r.province_th,
-                                r.title,
-                                snippet(r.description if isinstance(r.description, str) else r.description_en, 160)]
-                               for r in samples.itertuples()]))
         caution = [meta["caution"],
                    "`stop` ของข้อมูลส่วนใหญ่ เป็น `start` + 60 นาที ซึ่งโปรแกรมกรอกข้อมูลตั้งให้เมื่อยังไม่ทราบเวลาสิ้นสุด จึงควรใช้ `start` ในการวิเคราะห์เวลา และไม่ตีความ `duration_min` เป็นระยะเวลาจริง"]
         if code == 6:
@@ -863,13 +854,7 @@ def write_province_pages(df: pd.DataFrame, stats: dict) -> None:
             "\n## สถานที่/เส้นทางที่พบบ่อย (hotspot)\n",
             md_table(["อันดับ", "สถานที่/เส้นทาง", "จำนวน", "สัดส่วนในพื้นที่นี้"],
                      [[i + 1, name, fmt(int(cnt)), pct(int(cnt), n)] for i, (name, cnt) in enumerate(top_hot.head(10).items())]) if len(top_hot) else "_ไม่มีข้อมูลสถานที่_",
-            "\n## ตัวอย่างเหตุการณ์ล่าสุด (5 รายการ)\n",
         ]
-        samples = g.sort_values(["start", "eid"], ascending=[False, False]).head(5)
-        parts.append(md_table(["eid", "เริ่ม (start)", "ประเภท", "หัวเรื่อง", "รายละเอียด (ตัดทอน)"],
-                              [[r.eid, r.start.strftime("%Y-%m-%d %H:%M:%S"), type_link(int(r.type), prefix='../'), r.title,
-                                snippet(r.description if isinstance(r.description, str) else r.description_en, 150)]
-                               for r in samples.itertuples()]))
         parts.append("\n## ข้อควรระวัง\n- `stop` ส่วนใหญ่เป็น `start` + 60 นาที (ค่า default เมื่อไม่ทราบเวลาสิ้นสุด)\n"
                      + ("- จังหวัดนี้เป็นกลุ่มที่จับคู่พิกัดกับขอบเขตจังหวัดไม่ได้และไม่พบชื่อจังหวัดในข้อความ จึงอาจกระจายอยู่หลายพื้นที่\n" if en == UNKNOWN_EN else "")
                      + "- การจับคู่จังหวัดใช้พิกัด (spatial join) กับขอบเขตจังหวัดแบบ simplified; จุดชายฝั่ง/ชายแดนอาจคลาดเคลื่อนเล็กน้อย\n")
@@ -966,12 +951,7 @@ def write_month_pages(df: pd.DataFrame, stats: dict) -> None:
             md_table(["วันที่", "จำนวน", "ประเภทเด่น"],
                      [[d, fmt(int(c)), type_link(int(g.loc[g["start_date"] == d, "type"].value_counts().index[0]), prefix='../')]
                       for d, c in day_counts.sort_values(ascending=False).head(5).items()]),
-            "\n## ตัวอย่างเหตุการณ์ล่าสุดในเดือนนี้ (5 รายการ)\n",
         ]
-        samples = g.sort_values(["start", "eid"], ascending=[False, False]).head(5)
-        parts.append(md_table(["eid", "เริ่ม (start)", "จังหวัด", "ประเภท", "หัวเรื่อง"],
-                              [[r.eid, r.start.strftime("%Y-%m-%d %H:%M:%S"), r.province_th, type_link(int(r.type), prefix='../'), r.title]
-                               for r in samples.itertuples()]))
         parts.append("\n## ข้อควรระวัง\n- `stop` ส่วนใหญ่เป็น `start` + 60 นาที (ค่า default เมื่อไม่ทราบเวลาสิ้นสุด)\n"
                      "- จำนวนรายการในแต่ละวันสะท้อนทั้งเหตุการณ์ใหม่และรายงานอัปเดต ('คืบหน้า') จึงไม่ใช่จำนวนเหตุการณ์ไม่ซ้ำกันเชิงกายภาพ\n")
         parts.append("\n## วิธีดึงข้อมูล\n")

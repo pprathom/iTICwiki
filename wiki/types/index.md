@@ -2,7 +2,7 @@
 page_type: "index"
 generated: true
 section: "types"
-updated: "2026-12-28"
+updated: "2026-12-29"
 ---
 
 # ประเภทเหตุการณ์ทั้งหมด (Incident types)

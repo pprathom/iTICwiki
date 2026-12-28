@@ -2,7 +2,7 @@
 page_type: "hotspots"
 generated: true
 records: 68012
-updated: "2026-12-28"
+updated: "2026-12-29"
 source: "derived/stats.json"
 ---
 

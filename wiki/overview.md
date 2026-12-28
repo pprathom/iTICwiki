@@ -1,7 +1,7 @@
 ---
 page_type: "overview"
 generated: true
-updated: "2026-12-28"
+updated: "2026-12-29"
 source: "data/incidents/event2026.csv"
 records: 68012
 start: "2026-01-01T00:05:00"

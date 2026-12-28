@@ -2,7 +2,7 @@
 page_type: "index"
 generated: true
 section: "provinces"
-updated: "2026-12-28"
+updated: "2026-12-29"
 ---
 
 # จังหวัดทั้งหมด (Provinces)

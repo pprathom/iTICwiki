@@ -4,7 +4,7 @@
 ทุกหน้าอัตโนมัติสร้างจาก `scripts/build_wiki.py` — **ห้ามแก้ไฟล์ใน `wiki/` หรือ `derived/` ด้วยมือ** ให้แก้สคริปต์แล้วรันใหม่
 
 ## โครงสร้าง
-- `data/incidents/event2026.csv` — raw source (symlink; ห้ามแก้/ย้าย) build ล่าสุด: 2026-12-28, 68,012 records
+- `data/incidents/event2026.csv` — raw source (symlink; ห้ามแก้/ย้าย) build ล่าสุด: 2026-12-29, 68,012 records
 - `scripts/build_wiki.py` — ETL + page generator (pandas, geopandas, pyarrow)
 - `scripts/data/thailand_provinces.geojson` — ขอบเขตจังหวัด simplified (apisit/thailand.json)
 - `derived/` — parquet หลัก, csv.gz, stats.json, README.md

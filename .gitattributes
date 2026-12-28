@@ -1,0 +1,4 @@
+* text=auto eol=lf
+ui/vendor/* linguist-vendored
+ui/data.js linguist-generated
+wiki/** linguist-documentation

@@ -1,0 +1,43 @@
+# iTIC Traffic Incident Wiki (2026)
+
+> วิกิสำหรับ LLM/Machine-readable สรุปข้อมูลเหตุการณ์จราจร iTIC ปี 2026 (ม.ค.–พ.ย.) จาก data/incidents/event2026.csv: 72,501 แถวดิบ → 68,012 เหตุการณ์ไม่ซ้ำ (eid), 18 ประเภท, 77 จังหวัด, 172 ผู้รายงาน. ข้อมูลเป็นรายงานเหตุการณ์ ไม่ใช่สถิติความถี่ที่สุ่มตัวอย่าง; stop ส่วนใหญ่เป็นค่าเริ่มต้น 60 นาที.
+
+## Core
+- [Index](wiki/index.md): สารบัญทุกหน้า
+- [Overview](wiki/overview.md): ภาพรวม ตัวเลขสำคัญ แนวโน้ม คุณภาพข้อมูล ข้อควรระวัง
+- [Schema](wiki/schema.md): ฟิลด์ทั้งหมด รหัสประเภททั้ง 18 รหัส กฎทำความสะอาด
+- [Hotspots](wiki/hotspots.md): 60 สถานที่/เส้นทางที่ถูกรายงานบ่อยที่สุด
+- [Query cookbook](wiki/queries.md): DuckDB SQL + pandas กับ derived/incidents_clean.parquet
+- [Sources](wiki/sources.md): ที่มา SHA-256 และไฟล์ derived
+- [Log](wiki/log.md): ประวัติการ build
+
+## Incident types
+- [อุบัติเหตุ (Traffic accident)](wiki/types/accident.md): 39,874 records
+- [น้ำท่วม (Flooding)](wiki/types/flooding.md): 10,482 records
+- [เพลิงไหม้ (Fire / short circuit)](wiki/types/fire.md): 7,290 records
+- [รถเสีย (Vehicle breakdown)](wiki/types/vehicle-breakdown.md): 4,086 records
+- [รถติด (Traffic congestion)](wiki/types/congestion.md): 1,888 records
+- [เหตุสั่นสะเทือน (Vibration / earthquake alert)](wiki/types/vibration.md): 1,309 records
+- [ฝนตก (Rain / heavy rain)](wiki/types/heavy-rain.md): 1,297 records
+- [ระวังเหตุ/สิ่งกีดขวาง (Hazard warning)](wiki/types/hazard-warning.md): 954 records
+- [ประกาศ/กิจกรรม (Announcement / advisory)](wiki/types/announcement.md): 468 records
+- [เบี่ยงจราจร (Traffic diversion)](wiki/types/traffic-diversion.md): 82 records
+- [งานพิธี/กิจกรรม (Ceremony / event)](wiki/types/ceremony-event.md): 72 records
+- [ถนนปิด (Road closure)](wiki/types/road-closure.md): 72 records
+- [การชุมนุม (Assembly / protest)](wiki/types/assembly.md): 43 records
+- [ด่านตรวจ (Checkpoint)](wiki/types/checkpoint.md): 39 records
+- [ก่อสร้าง (Road construction)](wiki/types/road-construction.md): 25 records
+- [ร้องเรียน (Complaint)](wiki/types/complaint.md): 16 records
+- [จิปาถะ (Miscellaneous)](wiki/types/misc.md): 10 records
+- [ลดราคา (Promotion / sale)](wiki/types/promotion.md): 5 records
+- [All types](wiki/types/index.md)
+
+## Provinces & months
+- [All provinces](wiki/provinces/index.md)
+- [All months](wiki/months/index.md)
+
+## Machine-readable data
+- `derived/incidents_clean.parquet` — main table (68,012 rows, one per eid)
+- `derived/incidents_clean.csv.gz` — gzip CSV copy
+- `derived/stats.json` — all aggregates used to build the wiki
+- `ui/data.js` — UI payload (pages, link graph, dashboard aggregates + province GeoJSON for the map); open `ui/index.html` for reader / knowledge graph / dashboard

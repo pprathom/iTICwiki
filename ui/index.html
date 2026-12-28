@@ -1,0 +1,374 @@
+<!doctype html>
+<html lang="th" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>iTIC Traffic Wiki</title>
+<meta name="description" content="LLM Wiki ข้อมูลเหตุการณ์จราจร iTIC ปี 2569 (ม.ค.–พ.ย. 2026) — เอกสาร + กราฟความรู้">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body data-view="reader">
+<div id="app">
+
+  <!-- ======================= TOP BAR ======================= -->
+  <header class="topbar">
+    <div class="brand" title="iTIC Traffic Incident Wiki">
+      <svg class="brand-logo" viewBox="0 0 32 32" aria-hidden="true">
+        <defs>
+          <linearGradient id="brandGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#8aa4ff"/>
+            <stop offset="1" stop-color="#b48cff"/>
+          </linearGradient>
+        </defs>
+        <rect x="1.5" y="1.5" width="29" height="29" rx="8" fill="url(#brandGrad)" opacity="0.16"/>
+        <rect x="1.5" y="1.5" width="29" height="29" rx="8" fill="none" stroke="url(#brandGrad)" stroke-width="1.4"/>
+        <g stroke="#a9bcff" stroke-width="1.4" fill="none" opacity="0.9">
+          <path d="M16 8.5 L9 15.5 L12.5 23.5"/>
+          <path d="M16 8.5 L23 15.5 L12.5 23.5"/>
+          <path d="M16 8.5 L16 20"/>
+        </g>
+        <g fill="#dbe4ff">
+          <circle cx="16" cy="8.5" r="2.4"/>
+          <circle cx="9" cy="15.5" r="2"/>
+          <circle cx="23" cy="15.5" r="2"/>
+          <circle cx="12.5" cy="23.5" r="2"/>
+        </g>
+      </svg>
+      <div class="brand-text">
+        <strong>iTIC Traffic Wiki</strong>
+        <span>LLM Wiki · ข้อมูลจราจร 2569</span>
+      </div>
+    </div>
+
+    <nav class="mode-switch" aria-label="โหมดการแสดงผล">
+      <button type="button" data-view="reader" class="active" title="อ่านวิกิ (Reader)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H10a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H5.5A1.5 1.5 0 0 1 4 16.5v-11Zm16 0A1.5 1.5 0 0 0 18.5 4H14a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h4.5a1.5 1.5 0 0 0 1.5-1.5v-11Z"/></svg>
+        <span>เอกสาร</span>
+      </button>
+      <button type="button" data-view="graph" title="กราฟความรู้ (Knowledge graph)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="6" r="2.2"/><circle cx="18" cy="7" r="2.2"/><circle cx="12" cy="18" r="2.2"/><path d="M7.9 6.6l8.1.6M7.4 7.9l3.6 8.2M16.6 8.7l-3.4 7.4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+        <span>กราฟความรู้</span>
+      </button>
+      <button type="button" data-view="dashboard" title="แดชบอร์ด (Dashboard)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="12" width="3.6" height="7.5" rx="1"/><rect x="10.2" y="7" width="3.6" height="12.5" rx="1"/><rect x="16.4" y="4" width="3.6" height="15.5" rx="1"/></svg>
+        <span>แดชบอร์ด</span>
+      </button>
+    </nav>
+
+    <button type="button" id="searchBtn" class="search-trigger" aria-label="ค้นหา">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M16 16l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+      <span class="search-placeholder">ค้นหาหน้า ประเภท จังหวัด…</span>
+      <kbd>Ctrl K</kbd>
+    </button>
+
+    <div class="topbar-right">
+      <span class="chip" id="chipRecords" title="จำนวนรายงานหลัง dedupe ด้วย eid"></span>
+      <button type="button" id="themeBtn" class="icon-btn" title="สลับธีม (มืด/สว่าง)" aria-label="สลับธีม">
+        <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+      </button>
+      <button type="button" id="sidebarBtn" class="icon-btn" title="ซ่อน/แสดงสารบัญด้านซ้าย" aria-label="ซ่อนหรือแสดงสารบัญ">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="2.2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M9 5v14" stroke="currentColor" stroke-width="1.6"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- ======================= READER VIEW ======================= -->
+  <main id="readerView" class="view reader-view">
+    <aside id="sidebar" class="sidebar" aria-label="สารบัญ">
+      <div class="sidebar-head">
+        <div class="sidebar-label">สำรวจวิกิ</div>
+        <div class="nav-search">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M16 16l4 4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+          <input id="navFilter" type="search" placeholder="กรองหน้าในสารบัญ…" autocomplete="off" spellcheck="false">
+        </div>
+      </div>
+      <nav id="listNav" class="list-nav"></nav>
+      <div class="sidebar-foot">
+        <span class="muted">generated by</span>
+        <code>scripts/build_wiki.py</code>
+      </div>
+    </aside>
+
+    <section id="docPane" class="doc-pane">
+      <div class="doc-toolbar">
+        <nav id="breadcrumb" class="breadcrumb" aria-label="breadcrumb"></nav>
+        <div class="doc-toolbar-actions">
+          <button type="button" id="openGraphBtn" class="btn ghost small" title="ดูหน้านี้ในกราฟความรู้">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="6" r="2.2"/><circle cx="18" cy="7" r="2.2"/><circle cx="12" cy="18" r="2.2"/><path d="M7.9 6.6l8.1.6M7.4 7.9l3.6 8.2M16.6 8.7l-3.4 7.4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+            ดูในกราฟ
+          </button>
+        </div>
+      </div>
+      <article id="doc" class="markdown-body"></article>
+    </section>
+
+    <aside class="context-pane" aria-label="ข้อมูลประกอบหน้า">
+      <section class="card">
+        <div class="card-head">
+          <h3>กราฟเฉพาะหน้านี้</h3>
+          <div class="seg" id="localDepth" title="ระยะเพื่อนบ้านที่แสดงในกราฟ">
+            <button type="button" data-depth="1" class="active">1 hop</button>
+            <button type="button" data-depth="2">2 hop</button>
+          </div>
+        </div>
+        <div class="local-graph-wrap">
+          <svg id="localGraph" aria-label="กราฟเฉพาะหน้า"></svg>
+          <div id="localGraphEmpty" class="graph-empty small hidden">ไม่มีลิงก์ในหน้านี้</div>
+        </div>
+        <div class="hint">คลิกโหนดเพื่อเปิดหน้า · ลากเพื่อจัดตำแหน่ง · ล้อเมาส์เพื่อซูม</div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h3>ลิงก์เข้า <span class="pill" id="backlinkCount">0</span></h3>
+        </div>
+        <div id="backlinks" class="ctx-list"></div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h3>ลิงก์ออก <span class="pill" id="outlinkCount">0</span></h3>
+        </div>
+        <div id="outlinks" class="ctx-list"></div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h3>สารบัญหน้านี้</h3>
+        </div>
+        <div id="toc" class="toc"></div>
+      </section>
+    </aside>
+  </main>
+
+  <!-- ======================= GRAPH VIEW ======================= -->
+  <main id="graphView" class="view graph-view hidden-view">
+    <svg id="graphSvg" role="img" aria-label="กราฟความรู้ของวิกิ"></svg>
+
+    <div id="graphBadge" class="graph-badge hidden">
+      <span id="graphBadgeText"></span>
+      <button type="button" id="graphBadgeExit" class="badge-x" title="ออกจากโหมดเฉพาะหน้า">✕</button>
+    </div>
+
+    <section id="graphControls" class="graph-panel" aria-label="ตัวควบคุมกราฟ">
+      <div class="panel-head">
+        <div>
+          <h2>กราฟความรู้</h2>
+          <p>โหนด = หน้าในวิกิ · เส้น = ลิงก์ระหว่างหน้า</p>
+        </div>
+        <button type="button" id="panelToggle" class="panel-toggle" title="ย่อ/ขยายแผงควบคุม" aria-label="ย่อหรือขยายแผงควบคุม" aria-expanded="true">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+
+      <div class="panel-section hidden" id="focusSection">
+        <div class="panel-title">โหมดเฉพาะหน้า</div>
+        <div class="focus-root" id="focusRoot"></div>
+        <div class="seg wide" id="focusDepth">
+          <button type="button" data-depth="1">1 hop</button>
+          <button type="button" data-depth="2">2 hop</button>
+        </div>
+        <button type="button" id="focusExit" class="btn ghost small full">ออกจากโหมดเฉพาะหน้า</button>
+      </div>
+
+      <div class="panel-section">
+        <div class="panel-title">ค้นหาโหนดในกราฟ</div>
+        <input type="search" id="graphSearch" class="panel-input" list="graphNodeList" placeholder="พิมพ์ชื่อหน้า เช่น น้ำท่วม, กรุงเทพฯ…" autocomplete="off" spellcheck="false">
+        <datalist id="graphNodeList"></datalist>
+      </div>
+
+      <div class="panel-section">
+        <div class="panel-title">หมวดหน้า</div>
+        <div id="catFilters" class="cat-filters"></div>
+      </div>
+
+      <div class="panel-section">
+        <div class="panel-title">ลิงก์</div>
+        <label class="range-label" for="minWeight">น้ำหนักลิงก์ขั้นต่ำ <span class="range-val" id="minWeightVal">1</span></label>
+        <input type="range" id="minWeight" min="1" max="10" step="1" value="1">
+        <div class="hint">1 = แสดงทุกเส้น (จาง) · 2+ = เฉพาะคู่ที่ลิงก์กันหลายครั้ง/สองทาง</div>
+      </div>
+
+      <div class="panel-section">
+        <div class="panel-title">แรงและระยะ</div>
+        <label class="range-label" for="chargeRange">แรงผลัก <span class="range-val" id="chargeVal">-220</span></label>
+        <input type="range" id="chargeRange" min="-500" max="-40" step="10" value="-220">
+        <label class="range-label" for="distRange">ความยาวลิงก์ <span class="range-val" id="distVal">65</span></label>
+        <input type="range" id="distRange" min="20" max="160" step="5" value="65">
+      </div>
+
+      <div class="panel-section toggles">
+        <label class="switch">
+          <input type="checkbox" id="showAllLabels">
+          <span class="switch-ui"></span>
+          <span>แสดงชื่อทุกโหนด</span>
+        </label>
+      </div>
+
+      <div class="panel-actions">
+        <button type="button" id="reheatBtn" class="btn small" title="ปลดล็อกโหนดที่ลากไว้และจัดวางใหม่">จัดวางใหม่</button>
+        <button type="button" id="fitBtn" class="btn small" title="ซูมให้เห็นทุกโหนด">พอดีจอ</button>
+      </div>
+
+      <div class="panel-legend">
+        <span><i class="lg lg-index"></i>ดัชนี</span>
+        <span><i class="lg lg-core"></i>หน้าหลัก</span>
+        <span><i class="lg lg-type"></i>ประเภท</span>
+        <span><i class="lg lg-province"></i>จังหวัด</span>
+        <span><i class="lg lg-month"></i>เดือน</span>
+      </div>
+    </section>
+
+    <div id="graphToolbar" class="graph-toolbar">
+      <span id="graphCount" class="count-pill"></span>
+    </div>
+
+    <aside id="graphInspector" class="graph-inspector hidden" aria-label="รายละเอียดโหนด"></aside>
+
+    <div id="graphEmpty" class="graph-empty hidden">
+      <strong>ไม่มีโหนดที่ตรงกับตัวกรอง</strong>
+      <span>ลองเปิดหมวดหน้าหรือลดน้ำหนักลิงก์ขั้นต่ำ</span>
+    </div>
+
+    <div id="graphHint" class="graph-hint">
+      ล้อเมาส์เพื่อซูม · ลากพื้นหลังเพื่อเลื่อน · ลากโหนดเพื่อย้าย · คลิกเพื่อดูรายละเอียด · ดับเบิลคลิกเพื่อเปิดหน้า
+    </div>
+
+    <div id="tooltip" class="tooltip hidden" role="tooltip"></div>
+  </main>
+
+  <!-- ======================= DASHBOARD VIEW ======================= -->
+  <main id="dashboardView" class="view dashboard-view hidden-view">
+    <div class="dash-scroll" id="dashScroll">
+      <div class="dash-inner">
+        <header class="dash-hero">
+          <div class="dash-hero-text">
+            <div class="dash-eyebrow">iTIC Traffic Wiki · Data Dashboard</div>
+            <h1>แดชบอร์ดภาพรวมเหตุการณ์จราจร</h1>
+            <p id="dashSubtitle">สรุปรายงานเหตุการณ์จราจร iTIC หลัง dedupe ด้วย eid — ตัวเลขทุกกราฟคือจำนวนรายงาน ไม่ใช่จำนวนเหตุการณ์จริง</p>
+          </div>
+          <div class="dash-hero-side" id="dashRange"></div>
+        </header>
+
+        <div class="dash-note" id="dashNote"></div>
+
+        <section class="kpi-grid" id="dashKpi" aria-label="ตัวชี้วัดสำคัญ"></section>
+
+        <section class="dash-grid">
+          <article class="dash-card span-7">
+            <header class="dash-card-head">
+              <div>
+                <h3>แนวโน้มรายเดือน</h3>
+                <p>จำนวนรายงานแยกตามประเภทเหตุการณ์ (6 ประเภทแรก + อื่น ๆ)</p>
+              </div>
+              <span class="dash-tag">คลิกแท่งเพื่อเปิดหน้าเดือน</span>
+            </header>
+            <div class="dash-chart h-320" id="chartMonthly"></div>
+          </article>
+
+          <article class="dash-card span-5">
+            <header class="dash-card-head">
+              <div>
+                <h3>สัดส่วนประเภทเหตุการณ์</h3>
+                <p>8 ประเภทแรก และประเภทที่เหลือรวมกัน</p>
+              </div>
+              <span class="dash-tag">คลิกเพื่อเปิดหน้า</span>
+            </header>
+            <div class="dash-chart h-320" id="chartTypes"></div>
+          </article>
+
+          <article class="dash-card span-7">
+            <header class="dash-card-head">
+              <div>
+                <h3>แผนที่จังหวัด</h3>
+                <p>จำนวนรายงานตามจังหวัด จากการจับคู่พิกัดกับขอบเขตจังหวัด</p>
+              </div>
+              <span class="dash-tag">คลิกจังหวัดเพื่อเปิดหน้า</span>
+            </header>
+            <div class="dash-chart h-480" id="chartMap"></div>
+            <div class="dash-card-foot" id="dashMapFoot"></div>
+          </article>
+
+          <article class="dash-card span-5">
+            <header class="dash-card-head">
+              <div>
+                <h3>จังหวัดที่มีรายงานสูงสุด</h3>
+                <p>12 อันดับแรก · สัดส่วนของรายงานทั้งหมด</p>
+              </div>
+            </header>
+            <div class="dash-chart h-480" id="chartProvinces"></div>
+          </article>
+
+          <article class="dash-card span-7">
+            <header class="dash-card-head">
+              <div>
+                <h3>รายงานรายวัน</h3>
+                <p>จำนวนรายงานต่อวัน และค่าเฉลี่ยเคลื่อนที่ 7 วัน</p>
+              </div>
+            </header>
+            <div class="dash-chart h-300" id="chartDaily"></div>
+          </article>
+
+          <article class="dash-card span-5">
+            <header class="dash-card-head">
+              <div>
+                <h3>วันในสัปดาห์ × ชั่วโมง</h3>
+                <p>จำนวนรายงานตามวันและชั่วโมงที่เริ่มเหตุ (0–23 น.)</p>
+              </div>
+            </header>
+            <div class="dash-chart h-300" id="chartWeekdayHour"></div>
+          </article>
+
+          <article class="dash-card span-7">
+            <header class="dash-card-head">
+              <div>
+                <h3>สถานที่/เส้นทางที่พบบ่อย</h3>
+                <p>12 อันดับแรกของ hotspot ที่สกัดจากหัวเรื่องรายงาน</p>
+              </div>
+              <span class="dash-tag">คลิกเพื่อเปิดหน้า Hotspots</span>
+            </header>
+            <div class="dash-chart h-330" id="chartHotspots"></div>
+          </article>
+
+          <article class="dash-card span-5">
+            <header class="dash-card-head">
+              <div>
+                <h3>คุณภาพข้อมูล &amp; ข้อจำกัด</h3>
+                <p>อ่านประกอบทุกกราฟในหน้านี้</p>
+              </div>
+            </header>
+            <div class="quality-body" id="dashQuality"></div>
+          </article>
+        </section>
+
+        <footer class="dash-foot" id="dashFoot"></footer>
+      </div>
+    </div>
+  </main>
+
+  <!-- ======================= SEARCH MODAL ======================= -->
+  <div id="searchModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="ค้นหาหน้า">
+    <div class="search-modal">
+      <div class="search-input-row">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M16 16l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+        <input id="searchInput" type="text" placeholder="ค้นหาหน้า ประเภท จังหวัด เนื้อหา…" autocomplete="off" spellcheck="false">
+        <kbd>Esc</kbd>
+      </div>
+      <div id="searchResults" class="search-results"></div>
+      <div class="search-foot">
+        <span><kbd>↑</kbd><kbd>↓</kbd> เลือก</span>
+        <span><kbd>Enter</kbd> เปิด</span>
+        <span><kbd>Esc</kbd> ปิด</span>
+      </div>
+    </div>
+  </div>
+
+</div>
+<script src="vendor/d3.min.js"></script>
+<script src="vendor/marked.min.js"></script>
+<script src="vendor/echarts.min.js"></script>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

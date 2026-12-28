@@ -1,0 +1,18 @@
+# --- raw data / PII (ห้าม commit ขึ้น public repo) ---
+data/incidents/*.csv
+data/incidents/*.xlsx
+derived/
+
+# --- Python / OS / editor ---
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+
+# --- local env / secrets ---
+.env
+.env.*

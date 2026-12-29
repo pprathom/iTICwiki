@@ -20,6 +20,7 @@ reviewer: "ทีม iTIC Wiki"
 | ทางหลวงหมายเลข 4 กม. 151+500 เสี่ยงตรงไหน | [กรณีศึกษา ทล.4 กม. 151+500](topics/highway-4-km151.md) |
 | น้ำท่วม ก.ย.–ต.ค. 2569 เกิดอะไรขึ้น | [กรณีศึกษาน้ำท่วม ก.ย.–ต.ค. 2569](topics/flood-sep-oct-2026.md) · [น้ำท่วม (Flooding)](datasets/incidents-2026/types/flooding.md) |
 | ตรวจจับน้ำท่วมบนถนนจากข้อมูล GPS ได้อย่างไร | [Flood scan — ตรวจจับน้ำท่วมบนถนนจากข้อมูล GPS](topics/flood-scan-gps.md) |
+| วิเคราะห์สภาพจราจรและคอขวด 4 จังหวัดได้อย่างไร | [Traffic Intelligence Portal (TEDSS) — วิเคราะห์สภาพจราจรและคอขวด 4 จังหวัด](topics/traffic-scan-tedss.md) |
 | DRRS คืออะไร ใช้อย่างไร | [DRRS — ทฤษฎีและวิธีใช้](knowledge/drrs.md) |
 | ThaiRAP, SUMO, Accidents API, RAIS, Lively คืออะไร | [เครื่องมือและมาตรฐาน](knowledge/index.md) |
 | ตัวเลขรายงานเหตุการณ์จราจร 2569 | [ชุดข้อมูลรายงานเหตุการณ์ 2569](datasets/incidents-2026/index.md) · [ภาพรวมชุดข้อมูล](datasets/incidents-2026/overview.md) |

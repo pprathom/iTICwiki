@@ -27,10 +27,10 @@ reviewer: "ทีม iTIC Wiki"
 | ไฟล์ | ขนาด | SHA-256 (16 ตัวแรก) |
 | --- | --- | --- |
 | `derived/incidents_clean.parquet` | 13,579,483 bytes | `c245c3fc3d4b768f…` |
-| `derived/incidents_clean.csv.gz` | 8,330,376 bytes | `e4cc2b93e1f42e93…` |
+| `derived/incidents_clean.csv.gz` | 8,330,376 bytes | `21d58f1ea77293bf…` |
 | `derived/stats.json` | 76,650 bytes | `d5e2012c09c3dc2d…` |
 | `derived/geocodes.parquet` | 154,269 bytes | `7451cac9fbea8b05…` |
-| `derived/geocodes.csv.gz` | 85,051 bytes | `bca6f2cd22ecdbcf…` |
+| `derived/geocodes.csv.gz` | 85,051 bytes | `13f1d339cc27d00e…` |
 
 - `derived/incidents_clean.parquet` — ตารางหลัก 68,012 แถว (1 แถว/1 eid) ดู schema ที่ [schema.md](datasets/incidents-2026/schema.md)
 - `derived/incidents_clean.csv.gz` — สำเนา CSV แบบ gzip

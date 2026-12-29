@@ -81,6 +81,7 @@ reviewer: "ทีม iTIC Wiki"
 
 - [กรณีศึกษาน้ำท่วม ก.ย.–ต.ค. 2569](flood-sep-oct-2026.md) — รูปแบบรายงานน้ำท่วมจากชุดข้อมูลรายงานเหตุการณ์ 2569
 - [น้ำท่วม (Flooding)](../datasets/incidents-2026/types/flooding.md) — ตัวเลขรายงานน้ำท่วมในชุดข้อมูล
+- [Traffic Intelligence Portal (TEDSS) — วิเคราะห์สภาพจราจรและคอขวด 4 จังหวัด](traffic-scan-tedss.md) — แดชบอร์ดวิเคราะห์ความเร็ว/TTI/คอขวดจาก probe อีกชิ้น (ต.ค. 2569)
 - [iTIC Lively — ความเร็วและปริมาณรถจาก probe](../knowledge/lively.md) — ข้อมูลความเร็ว/ปริมาณรถจาก probe ในรูปแบบแผนที่และ API
 - [Digital Twin และ SUMO](../knowledge/digital-twin-sumo.md)
 - [กรณีศึกษาทั้งหมด](index.md)

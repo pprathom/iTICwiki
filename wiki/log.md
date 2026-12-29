@@ -84,3 +84,7 @@ generated: false
 - สกัดเนื้อหาเกี่ยวกับ iTIC จากเอกสารภายใน 2 ฉบับ: *บทกล่าวเปิดงาน iTIC FORUM 2026* (`ITS/iTIC/iTIC forum 2026/คำกล่าวคุณนินนาทv2.docx`) และ *การนำข้อมูล iTIC ไปใช้ประโยชน์* (`ITS/ZBS/Document/itic-data-utilization.docx`)
 - ขยาย `wiki/about/organization.md` (หน้าเขียนมือ, `generated: false`): ที่มา 14 มิ.ย. 2553, บทบาท Traffic Data Exchange & Extension Hub (ต้นน้ำ–กลางน้ำ–ปลายน้ำ), โครงสร้างพื้นฐาน (probe >100,000 คัน, CCTV 348 กล้อง, ทีมนกฮูก 24 ชม.), หลักการ TRUST, สี่บทบาท traffic/safety/green/community, ชุดข้อมูลเปิด 5 ชุด + สัญญาอนุญาต, RAIS/ZBS/DRRS, คาร์บอนเครดิต, เครื่องมือสาธารณะ, วิวัฒนาการธีม iTIC Forum ครั้งที่ 1–6, คณะกรรมการ/ที่ปรึกษา/พันธมิตร, ช่องทางร่วมงาน และข้อควรระวังเรื่องตัวเลข
 - ตัวเลขทั้งหมดอ้างว่ามาจากเอกสารภายใน iTIC (ค่า ณ เวลาบันทึก) พร้อมเตือนไม่นำตัวเลขคนละแหล่งมาเทียบ/บวก — รัน build แล้วเพื่ออัปเดต `ui/data.js`
+
+## 2026-12-30 — datasets: ตารางรหัสจังหวัด 77 แถวใน schema.md
+- `write_schema_page(stats, geocodes)` เพิ่มหัวข้อ "ตารางรหัสจังหวัด (77 จังหวัด)" ใน `wiki/datasets/incidents-2026/schema.md` — คอลัมน์รหัส `province_code`, จังหวัด (ลิงก์หน้าจังหวัด), English, ภาค, จำนวนรายงานหลัง dedupe (คำนวณจาก `stats['by_province']` ไม่ hardcode)
+- รัน build ใหม่ — ตารางแสดงในเว็บ UI ที่หน้า Schema / นิยาม (`#/page/datasets/incidents-2026/schema.md`), ตรวจลิงก์ภายในแล้วไม่มีลิงก์เสีย

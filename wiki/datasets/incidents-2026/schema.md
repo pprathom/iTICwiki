@@ -98,6 +98,90 @@ reviewer: "ทีม iTIC Wiki"
 - ต้นทาง `scripts/data/geocodes/*.csv` เป็นตารางรหัส/ชื่อทางการ (ไม่มี PII) — สคริปต์ตรวจสอบความครบ 77 จังหวัด, ความตรงกับ `PROVINCE_META` และกฎ prefix ของรหัสทุกครั้งตอน build
 
 
+### ตารางรหัสจังหวัด (77 จังหวัด)
+
+เรียงตาม `province_code` — คอลัมน์จังหวัดลิงก์ไปหน้าจังหวัดนั้น และแสดงจำนวนรายงานหลัง dedupe ในชุดรายงานเหตุการณ์ 2569
+
+| รหัส (`province_code`) | จังหวัด | English | ภาค | รายงาน (records) |
+| --- | --- | --- | --- | --- |
+| `10` | [กรุงเทพมหานคร](provinces/bangkok.md) | Bangkok | ภาคกลาง | 29,870 |
+| `11` | [สมุทรปราการ](provinces/samut-prakan.md) | Samut Prakan | ภาคกลาง | 5,315 |
+| `12` | [นนทบุรี](provinces/nonthaburi.md) | Nonthaburi | ภาคกลาง | 1,732 |
+| `13` | [ปทุมธานี](provinces/pathum-thani.md) | Pathum Thani | ภาคกลาง | 1,998 |
+| `14` | [พระนครศรีอยุธยา](provinces/phra-nakhon-si-ayutthaya.md) | Phra Nakhon Si Ayutthaya | ภาคกลาง | 731 |
+| `15` | [อ่างทอง](provinces/ang-thong.md) | Ang Thong | ภาคกลาง | 254 |
+| `16` | [ลพบุรี](provinces/lop-buri.md) | Lopburi | ภาคกลาง | 311 |
+| `17` | [สิงห์บุรี](provinces/sing-buri.md) | Sing Buri | ภาคกลาง | 55 |
+| `18` | [ชัยนาท](provinces/chai-nat.md) | Chai Nat | ภาคกลาง | 112 |
+| `19` | [สระบุรี](provinces/saraburi.md) | Saraburi | ภาคกลาง | 744 |
+| `20` | [ชลบุรี](provinces/chon-buri.md) | Chon Buri | ภาคตะวันออก | 1,067 |
+| `21` | [ระยอง](provinces/rayong.md) | Rayong | ภาคตะวันออก | 3,048 |
+| `22` | [จันทบุรี](provinces/chanthaburi.md) | Chanthaburi | ภาคตะวันออก | 388 |
+| `23` | [ตราด](provinces/trat.md) | Trat | ภาคตะวันออก | 182 |
+| `24` | [ฉะเชิงเทรา](provinces/chachoengsao.md) | Chachoengsao | ภาคตะวันออก | 1,329 |
+| `25` | [ปราจีนบุรี](provinces/prachin-buri.md) | Prachin Buri | ภาคตะวันออก | 1,801 |
+| `26` | [นครนายก](provinces/nakhon-nayok.md) | Nakhon Nayok | ภาคกลาง | 406 |
+| `27` | [สระแก้ว](provinces/sa-kaeo.md) | Sa Kaeo | ภาคตะวันออก | 249 |
+| `30` | [นครราชสีมา](provinces/nakhon-ratchasima.md) | Nakhon Ratchasima | ภาคตะวันออกเฉียงเหนือ | 586 |
+| `31` | [บุรีรัมย์](provinces/buri-ram.md) | Buri Ram | ภาคตะวันออกเฉียงเหนือ | 35 |
+| `32` | [สุรินทร์](provinces/surin.md) | Surin | ภาคตะวันออกเฉียงเหนือ | 185 |
+| `33` | [ศรีสะเกษ](provinces/si-sa-ket.md) | Si Sa Ket | ภาคตะวันออกเฉียงเหนือ | 151 |
+| `34` | [อุบลราชธานี](provinces/ubon-ratchathani.md) | Ubon Ratchathani | ภาคตะวันออกเฉียงเหนือ | 86 |
+| `35` | [ยโสธร](provinces/yasothon.md) | Yasothon | ภาคตะวันออกเฉียงเหนือ | 52 |
+| `36` | [ชัยภูมิ](provinces/chaiyaphum.md) | Chaiyaphum | ภาคตะวันออกเฉียงเหนือ | 95 |
+| `37` | [อำนาจเจริญ](provinces/amnat-charoen.md) | Amnat Charoen | ภาคตะวันออกเฉียงเหนือ | 27 |
+| `38` | [บึงกาฬ](provinces/bueng-kan.md) | Bueng Kan | ภาคตะวันออกเฉียงเหนือ | 35 |
+| `39` | [หนองบัวลำภู](provinces/nong-bua-lam-phu.md) | Nong Bua Lam Phu | ภาคตะวันออกเฉียงเหนือ | 111 |
+| `40` | [ขอนแก่น](provinces/khon-kaen.md) | Khon Kaen | ภาคตะวันออกเฉียงเหนือ | 486 |
+| `41` | [อุดรธานี](provinces/udon-thani.md) | Udon Thani | ภาคตะวันออกเฉียงเหนือ | 674 |
+| `42` | [เลย](provinces/loei.md) | Loei | ภาคตะวันออกเฉียงเหนือ | 37 |
+| `43` | [หนองคาย](provinces/nong-khai.md) | Nong Khai | ภาคตะวันออกเฉียงเหนือ | 58 |
+| `44` | [มหาสารคาม](provinces/maha-sarakham.md) | Maha Sarakham | ภาคตะวันออกเฉียงเหนือ | 287 |
+| `45` | [ร้อยเอ็ด](provinces/roi-et.md) | Roi Et | ภาคตะวันออกเฉียงเหนือ | 126 |
+| `46` | [กาฬสินธุ์](provinces/kalasin.md) | Kalasin | ภาคตะวันออกเฉียงเหนือ | 25 |
+| `47` | [สกลนคร](provinces/sakon-nakhon.md) | Sakon Nakhon | ภาคตะวันออกเฉียงเหนือ | 158 |
+| `48` | [นครพนม](provinces/nakhon-phanom.md) | Nakhon Phanom | ภาคตะวันออกเฉียงเหนือ | 97 |
+| `49` | [มุกดาหาร](provinces/mukdahan.md) | Mukdahan | ภาคตะวันออกเฉียงเหนือ | 128 |
+| `50` | [เชียงใหม่](provinces/chiang-mai.md) | Chiang Mai | ภาคเหนือ | 1,345 |
+| `51` | [ลำพูน](provinces/lamphun.md) | Lamphun | ภาคเหนือ | 810 |
+| `52` | [ลำปาง](provinces/lampang.md) | Lampang | ภาคเหนือ | 302 |
+| `53` | [อุตรดิตถ์](provinces/uttaradit.md) | Uttaradit | ภาคเหนือ | 83 |
+| `54` | [แพร่](provinces/phrae.md) | Phrae | ภาคเหนือ | 25 |
+| `55` | [น่าน](provinces/nan.md) | Nan | ภาคเหนือ | 83 |
+| `56` | [พะเยา](provinces/phayao.md) | Phayao | ภาคเหนือ | 181 |
+| `57` | [เชียงราย](provinces/chiang-rai.md) | Chiang Rai | ภาคเหนือ | 574 |
+| `58` | [แม่ฮ่องสอน](provinces/mae-hong-son.md) | Mae Hong Son | ภาคเหนือ | 99 |
+| `60` | [นครสวรรค์](provinces/nakhon-sawan.md) | Nakhon Sawan | ภาคเหนือ | 706 |
+| `61` | [อุทัยธานี](provinces/uthai-thani.md) | Uthai Thani | ภาคเหนือ | 142 |
+| `62` | [กำแพงเพชร](provinces/kamphaeng-phet.md) | Kamphaeng Phet | ภาคเหนือ | 193 |
+| `63` | [ตาก](provinces/tak.md) | Tak | ภาคเหนือ | 118 |
+| `64` | [สุโขทัย](provinces/sukhothai.md) | Sukhothai | ภาคเหนือ | 303 |
+| `65` | [พิษณุโลก](provinces/phitsanulok.md) | Phitsanulok | ภาคเหนือ | 892 |
+| `66` | [พิจิตร](provinces/phichit.md) | Phichit | ภาคเหนือ | 68 |
+| `67` | [เพชรบูรณ์](provinces/phetchabun.md) | Phetchabun | ภาคเหนือ | 319 |
+| `70` | [ราชบุรี](provinces/ratchaburi.md) | Ratchaburi | ภาคตะวันตก | 444 |
+| `71` | [กาญจนบุรี](provinces/kanchanaburi.md) | Kanchanaburi | ภาคตะวันตก | 1,285 |
+| `72` | [สุพรรณบุรี](provinces/suphan-buri.md) | Suphan Buri | ภาคตะวันตก | 658 |
+| `73` | [นครปฐม](provinces/nakhon-pathom.md) | Nakhon Pathom | ภาคกลาง | 1,054 |
+| `74` | [สมุทรสาคร](provinces/samut-sakhon.md) | Samut Sakhon | ภาคกลาง | 1,483 |
+| `75` | [สมุทรสงคราม](provinces/samut-songkhram.md) | Samut Songkhram | ภาคกลาง | 56 |
+| `76` | [เพชรบุรี](provinces/phetchaburi.md) | Phetchaburi | ภาคตะวันตก | 136 |
+| `77` | [ประจวบคีรีขันธ์](provinces/prachuap-khiri-khan.md) | Prachuap Khiri Khan | ภาคตะวันตก | 519 |
+| `80` | [นครศรีธรรมราช](provinces/nakhon-si-thammarat.md) | Nakhon Si Thammarat | ภาคใต้ | 201 |
+| `81` | [กระบี่](provinces/krabi.md) | Krabi | ภาคใต้ | 200 |
+| `82` | [พังงา](provinces/phangnga.md) | Phangnga | ภาคใต้ | 20 |
+| `83` | [ภูเก็ต](provinces/phuket.md) | Phuket | ภาคใต้ | 262 |
+| `84` | [สุราษฎร์ธานี](provinces/surat-thani.md) | Surat Thani | ภาคใต้ | 134 |
+| `85` | [ระนอง](provinces/ranong.md) | Ranong | ภาคใต้ | 29 |
+| `86` | [ชุมพร](provinces/chumphon.md) | Chumphon | ภาคใต้ | 82 |
+| `90` | [สงขลา](provinces/songkhla.md) | Songkhla | ภาคใต้ | 1,376 |
+| `91` | [สตูล](provinces/satun.md) | Satun | ภาคใต้ | 14 |
+| `92` | [ตรัง](provinces/trang.md) | Trang | ภาคใต้ | 38 |
+| `93` | [พัทลุง](provinces/phatthalung.md) | Phatthalung | ภาคใต้ | 77 |
+| `94` | [ปัตตานี](provinces/pattani.md) | Pattani | ภาคใต้ | 64 |
+| `95` | [ยะลา](provinces/yala.md) | Yala | ภาคใต้ | 126 |
+| `96` | [นราธิวาส](provinces/narathiwat.md) | Narathiwat | ภาคใต้ | 357 |
+
 ## 6) ข้อจำกัดสำคัญ
 
 - ข้อจำกัดและคุณภาพข้อมูลฉบับเต็มดูที่ [ภาพรวมชุดข้อมูล](overview.md) — ตัวเลขคือจำนวนรายงานหลัง dedupe ไม่ใช่จำนวนเหตุการณ์จริง และ `stop` ส่วนใหญ่เป็นค่าเริ่มต้น 60 นาที

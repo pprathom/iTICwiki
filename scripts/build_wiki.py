@@ -1182,13 +1182,26 @@ def write_overview(df: pd.DataFrame, stats: dict) -> None:
     write_text(DATASET_DIR / "overview.md", "\n".join(parts))
 
 
-def write_schema_page(stats: dict) -> None:
+def write_schema_page(stats: dict, geocodes: pd.DataFrame) -> None:
     total = stats["meta"]["records"]
     gc = stats["meta"]["geocodes"]
     trows = []
     for code, m in sorted(TYPE_META.items()):
         t = next(x for x in stats["by_type"] if x["code"] == code)
         trows.append([code, f"[{m['th']}](types/{m['slug']}.md)", m["en"], fmt(t["records"]), pct(t["records"], total)])
+    th_to_en = {v[0]: k for k, v in PROVINCE_META.items()}
+    rec_by_th = {p["th"]: p for p in stats["by_province"]}
+    prows = []
+    for _, r in geocodes[geocodes["level"] == "province"].sort_values("code").iterrows():
+        en = th_to_en[r["name_th"]]
+        rec = rec_by_th.get(r["name_th"], {}).get("records")
+        prows.append([
+            f"`{r['code']}`",
+            province_link(en),
+            r["name_en"],
+            PROVINCE_META[en][1],
+            fmt(rec) if rec is not None else "—",
+        ])
     text = [
         frontmatter(page_type="schema", pillar="datasets", generated=True, updated=TODAY),
         "# Schema — โครงสร้างข้อมูลและนิยาม\n",
@@ -1249,6 +1262,9 @@ def write_schema_page(stats: dict) -> None:
         "`... FROM derived/incidents_clean.parquet i JOIN derived/geocodes.parquet g ON g.level = 'province' AND g.name_th = i.province_th` (ดูตัวอย่างใน [queries.md](queries.md))\n"
         "- ชุดข้อมูลรายงานเหตุการณ์ 2569 **ไม่มีฟิลด์อำเภอ/ตำบล** — จึงผูกกับ records ได้เฉพาะระดับจังหวัด (ด้วยชื่อ ไม่ใช่รหัส) ส่วนการกำหนดจังหวัดของ records มาจากพิกัดตามข้อ 4\n"
         "- ต้นทาง `scripts/data/geocodes/*.csv` เป็นตารางรหัส/ชื่อทางการ (ไม่มี PII) — สคริปต์ตรวจสอบความครบ 77 จังหวัด, ความตรงกับ `PROVINCE_META` และกฎ prefix ของรหัสทุกครั้งตอน build\n",
+        "\n### ตารางรหัสจังหวัด (77 จังหวัด)\n",
+        "เรียงตาม `province_code` — คอลัมน์จังหวัดลิงก์ไปหน้าจังหวัดนั้น และแสดงจำนวนรายงานหลัง dedupe ในชุดรายงานเหตุการณ์ 2569\n",
+        md_table(["รหัส (`province_code`)", "จังหวัด", "English", "ภาค", "รายงาน (records)"], prows),
         "\n## 6) ข้อจำกัดสำคัญ\n",
         "- " + LIMITATIONS_LINK.format(href="overview.md") + "\n"
         "\n- [กลับไปภาพรวมชุดข้อมูล](overview.md) | [คู่มือ Query](queries.md) | [ชุดข้อมูลรายงานเหตุการณ์ 2569](index.md) | [หน้าแรกของวิกิ](../../index.md)\n",
@@ -2163,7 +2179,7 @@ def main() -> int:
     write_month_pages(df, stats)
     write_hotspots_page(stats)
     write_overview(df, stats)
-    write_schema_page(stats)
+    write_schema_page(stats, geocodes)
     write_queries_page(stats)
     write_sources_page(stats, input_path)
     write_index(stats)

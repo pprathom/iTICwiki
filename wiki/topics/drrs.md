@@ -67,13 +67,29 @@ updated: "2026-12-29"
 
 Fleet Safety Score ให้คะแนน 0–100 จาก Speed Risk ถ่วงน้ำหนักด้วยระยะทาง (VKT) ชั้น A คือ 85 ขึ้นไปและไม่มี VKT ในช่วงวิกฤต ชั้น B คือ 70 ขึ้นไป รายงาน ESG เชื่อมกับ ISO 39001, GRI 403-9, SASB และ SDG 3.6 ข้อมูลที่ไม่มีต้องแสดงเป็น "ไม่มี" ห้ามเดาค่า
 
+## การนำไปใช้จริง (implementation)
+
+รายละเอียดไฟล์ ฟังก์ชัน ค่าคงที่ และจุดเชื่อมต่อทั้งหมดอยู่ที่ **[DRRS Platform — การนำไปใช้จริง](../knowledge/drrs-platform.md)** (ปรับที่เดียว)
+
+| เลนส์ | โปรเจกต์ที่สร้างข้อมูล | ไฟล์ที่ import เข้า DRRS |
+| --- | --- | --- |
+| 1 Star Rating | **ThaiRAP** — `fetch_vida_star_ratings.py` → `vida_star_ratings_*.json` | Import iRAP Star Rating (`matchStarRatingsToSegments`) |
+| 2 Speed Risk | **iTIC_FCD** — `compute_sr.py` → `sr_aggregate_*.json` | Import SR Data |
+| 3 Crash Legacy | **drrs-platform** — ดึง iTIC RAIS API + คำนวณ NKDE ในแอป | คำนวณใน `calculations.js` |
+| 4 SUMO | ไม่ได้ implement ในแอป | — |
+
+**จุดต่างระหว่างเอกสารกับโค้ดที่ใช้งานจริง:** แอปทำ 3 เลนส์ (ไม่มี SUMO) · `calculateCrashLegacy()` ไม่บวก `1 +` (เจตนา — ดู [DRRS Platform](../knowledge/drrs-platform.md)) · `DEFAULT_PATTERN_THRESHOLDS = {star 3.0, speedRisk 0.5, crashLegacy 0.5}` · pattern key ในโค้ดคือ `COMPLEX`, `BEHAVIOR_DRIVEN`, `INFRA_DRIVEN`, `LATENT_RISK`, `MONITOR`, `BEST_PRACTICE`, `NOT_ASSESSED` (+ `PRIORITY_REVIEW`, `MONITORING`) · iTIC_FCD ไม่ cap SR ที่ 1.0 (ต่างจาก `calculateSpeedRisk`)
+
 ## ประเด็นรอผู้เขียนยืนยัน
 
 - ตารางวินิจฉัยยังไม่ครอบคลุมกรณีดาวต่ำกว่า 3, SR สูง และ CL ปกติ
-- สูตร Fleet Safety Score ในหน้า 6 ต้องตรวจตัวคูณให้ตรงกับช่วง 0–100
+- ~~สูตร Fleet Safety Score ในหน้า 6 ต้องตรวจตัวคูณ~~ — ยืนยันจาก PDF หน้า 6 แล้ว: `FSS = 100 − Σ(SR·VKT) / Σ(VKT)` (ช่วง 0–100, เฉพาะ segment ที่มี FCD)
 
 ## หน้าที่เกี่ยวข้อง
 
+- [DRRS Platform — การนำไปใช้จริง (ThaiRAP / iTIC_FCD / drrs-platform)](../knowledge/drrs-platform.md)
+- [ThaiRAP — Star Rating และผลประเมินของกรมทางหลวง (HSMS)](../knowledge/thairap.md)
+- [Digital Twin และ SUMO](digital-twin-sumo.md)
 - [การแก้จุดเสี่ยงของกรุงเทพมหานคร](bma-blackspots.md)
 - [RAIS](../knowledge/rais.md)
 

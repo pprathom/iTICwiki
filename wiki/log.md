@@ -79,3 +79,8 @@ generated: false
 - `scripts/build_wiki.py` โหลดและตรวจสอบ (ครบ 77 จังหวัด, ตรงกับ `PROVINCE_META`, prefix รหัส 2/4/6 หลัก) แล้วเขียน `derived/geocodes.parquet` + `derived/geocodes.csv.gz` (ตารางยาว 8,441 แถว: level, code, name_th, name_en, parent_code, province_code, province_name, district_code)
 - เพิ่มหัวข้อ "5) รหัส geocode" ใน `wiki/datasets/incidents-2026/schema.md`, ตัวอย่าง query 11–12 ใน `queries.md` และรายการไฟล์ใน `sources.md`, `derived/README.md`, `README.md`, `llms.txt`, `AGENTS.md`
 - ข้อจำกัด: ชุดรายงานเหตุการณ์ 2569 ไม่มีฟิลด์อำเภอ/ตำบล จึงผูกกับ records ได้เฉพาะระดับจังหวัด (ด้วยชื่อ `province_th`) — 123 รายการที่จับคู่ไม่ได้คือ records ที่ระบุจังหวัดไม่ได้
+
+## 2026-12-30 — about: แนะนำ iTIC (organization.md)
+- สกัดเนื้อหาเกี่ยวกับ iTIC จากเอกสารภายใน 2 ฉบับ: *บทกล่าวเปิดงาน iTIC FORUM 2026* (`ITS/iTIC/iTIC forum 2026/คำกล่าวคุณนินนาทv2.docx`) และ *การนำข้อมูล iTIC ไปใช้ประโยชน์* (`ITS/ZBS/Document/itic-data-utilization.docx`)
+- ขยาย `wiki/about/organization.md` (หน้าเขียนมือ, `generated: false`): ที่มา 14 มิ.ย. 2553, บทบาท Traffic Data Exchange & Extension Hub (ต้นน้ำ–กลางน้ำ–ปลายน้ำ), โครงสร้างพื้นฐาน (probe >100,000 คัน, CCTV 348 กล้อง, ทีมนกฮูก 24 ชม.), หลักการ TRUST, สี่บทบาท traffic/safety/green/community, ชุดข้อมูลเปิด 5 ชุด + สัญญาอนุญาต, RAIS/ZBS/DRRS, คาร์บอนเครดิต, เครื่องมือสาธารณะ, วิวัฒนาการธีม iTIC Forum ครั้งที่ 1–6, คณะกรรมการ/ที่ปรึกษา/พันธมิตร, ช่องทางร่วมงาน และข้อควรระวังเรื่องตัวเลข
+- ตัวเลขทั้งหมดอ้างว่ามาจากเอกสารภายใน iTIC (ค่า ณ เวลาบันทึก) พร้อมเตือนไม่นำตัวเลขคนละแหล่งมาเทียบ/บวก — รัน build แล้วเพื่ออัปเดต `ui/data.js`

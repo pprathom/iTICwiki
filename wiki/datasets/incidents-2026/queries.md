@@ -3,6 +3,7 @@ page_type: query_cookbook
 pillar: "datasets"
 generated: true
 updated: 2026-12-29
+reviewer: "ทีม iTIC Wiki"
 ---
 
 # คู่มือการ query ข้อมูล (Query cookbook)
@@ -101,14 +102,14 @@ print(len(sub), sub["hotspot"].value_counts().head(10))
 
 ## ไฟล์ที่ใช้ได้
 
-- `derived/incidents_clean.parquet` — ตารางหลักหนึ่งแถวต่อ `eid` (ดูฟิลด์ใน [schema.md](schema.md))
+- `derived/incidents_clean.parquet` — ตารางหลักหนึ่งแถวต่อ `eid` (ดูฟิลด์ใน [Schema / นิยามข้อมูล](schema.md))
 - `derived/stats.json` — ค่าสรุปทั้งหมดที่ใช้สร้างวิกิ (`by_type`, `by_province`, `by_month`, `by_hour`, `top_hotspots`, `top_days`, `quality` ฯลฯ)
 - `derived/incidents_clean.csv.gz` — สำเนา CSV แบบ gzip สำหรับเครื่องมือที่ไม่รองรับ Parquet
 
 ## ข้อควรระวังเวลาตีความผลลัพธ์
 
-- นับ `count(*)` = จำนวนรายงาน ไม่ใช่จำนวนเหตุการณ์ไม่ซ้ำทางกายภาพ (มีรายงาน 'คืบหน้า' และหลายรายงานต่อเหตุ)
-- อย่าใช้ `duration_min` เป็นระยะเวลาจริง เพราะ 87.1% ของแถวเป็นค่าเริ่มต้น 60 นาที
-- ข้อมูลครอบคลุมเฉพาะปี 2026 ถึงเดือนพฤศจิกายน และพื้นที่/ประเภทขึ้นกับผู้รายงานแต่ละกลุ่ม
+ข้อจำกัดและคุณภาพข้อมูลฉบับเต็มดูที่ [ภาพรวมชุดข้อมูล](overview.md) — ตัวเลขคือจำนวนรายงานหลัง dedupe ไม่ใช่จำนวนเหตุการณ์จริง และ `stop` ส่วนใหญ่เป็นค่าเริ่มต้น 60 นาที
 
-- [กลับไปภาพรวม](overview.md) | [schema](schema.md) | [ชุดข้อมูลรายงานเหตุการณ์ 2569](index.md) | [หน้าแรกของวิกิ](../../index.md)
+- [กลับไปภาพรวมชุดข้อมูล](overview.md) | [Schema / นิยามข้อมูล](schema.md) | [ชุดข้อมูลรายงานเหตุการณ์ 2569](index.md) | [หน้าแรกของวิกิ](../../index.md)
+
+> ผู้ตรวจทาน: ทีม iTIC Wiki · พบข้อมูลผิดหรือลิงก์เสีย? [แจ้งแก้ไขที่ GitHub Issues](https://github.com/pprathom/iTICwiki/issues/new)

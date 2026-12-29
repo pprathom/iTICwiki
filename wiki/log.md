@@ -16,16 +16,16 @@ generated: false
 
 ## 2026-12-29 — topic: Digital Twin และ SUMO
 - เพิ่ม `wiki/topics/digital-twin-sumo.md` สรุปสไลด์ Panel II "SUMO Simulation of Urban Mobility" (ดร. ภาสกร ประถมบุตร, 6th iTIC Forum 2026, 1 ธ.ค. 2569) — Digital Twin, TraCI, พฤติกรรมไทย (sublane), ตัวอย่างงาน, สรุป
-- อัปเดต `wiki/topics/index.md`, `wiki/topics/drrs.md`, `wiki/knowledge/drrs-platform.md` (ลิงก์ถึงกัน)
+- อัปเดตหน้าหมวดและหน้าลิงก์ที่เกี่ยวข้อง (ลิงก์ถึงกัน)
 
 ## 2026-12-29 — knowledge: ThaiRAP / กรมทางหลวง (HSMS)
 - เพิ่ม `wiki/knowledge/thairap.md` สรุปสไลด์ "Road Risk Score สู่การปรับปรุงโครงสร้างพื้นฐานทางหลวงให้ปลอดภัย" (6th iTIC Forum 2026, 1 ธ.ค. 2569, กรมทางหลวง) — สถิติ HAIMS, Star Rating Phase 1–2, Road Risk Score, กรณีศึกษา กม. 151+500, มาตรการ/งบประมาณ, แผนปี 2570
-- ลิงก์จาก `wiki/knowledge/index.md`, `wiki/knowledge/drrs-platform.md`, `wiki/topics/drrs.md`
+- ลิงก์จาก `wiki/knowledge/index.md` และหน้า DRRS
 
-## 2026-12-29 — knowledge: DRRS platform
-- เพิ่ม `wiki/knowledge/drrs-platform.md` (Pipeline 3 โปรเจกต์: ThaiRAP → Lens 1, iTIC_FCD → Lens 2, drrs-platform → Lens 3 + diagnosis + ESG; ค่าคงที่/ฟังก์ชัน/จุดต่างจาก paper)
-- อัปเดต `wiki/topics/drrs.md` เพิ่ม section "การนำไปใช้จริง (implementation)" + ยืนยันสูตร FSS จาก PDF หน้า 6
-- ลิงก์จาก `wiki/knowledge/index.md`; ต้องรัน `python scripts/build_wiki.py` เพื่อให้ UI/`llms.txt` เห็นหน้าใหม่
+## 2026-12-29 — knowledge: DRRS (ทฤษฎีและวิธีใช้)
+- เพิ่มหน้า DRRS สรุปทฤษฎีและวิธีใช้ (ต่อมารวมเป็น `wiki/knowledge/drrs.md` หน้าเดียว)
+- ยืนยันสูตร FSS จากเอกสาร DRRS v3.2 หน้า 6
+- อัปเดตหน้าหมวดเครื่องมือและวิธี build UI/`llms.txt` ให้เห็นหน้าใหม่
 
 ## 2026-12-29 — build wiki
 - build signature: 2026-12-29 | sha256:9ed1417ce7a0 | records:68012
@@ -35,8 +35,19 @@ generated: false
 - generated: 124 wiki pages + derived/incidents_clean.parquet, derived/stats.json, derived/incidents_clean.csv.gz
 
 ## 2026-12-29 — restructure: iTIC Wiki 4 เสาหลัก
-- ปรับโครงสร้างเป็น 4 เสาหลัก: `about/` (index, organization, guide, glossary) · `knowledge/` (drrs รวมทฤษฎี+implementation, thairap, digital-twin-sumo, data-sources, accidents-api, rais) · `topics/` (index, bma-blackspots) · `datasets/` (index, incidents-2026 จาก generator, accidents-api/blackspots)
-- ย้ายหน้าชุดข้อมูลที่ generate ไป `wiki/datasets/incidents-2026/` (index, overview, schema, hotspots, queries, types/, provinces/, months/) และให้ `wiki/index.md` เป็น iTIC Hub; เพิ่ม `pillar` ใน frontmatter
-- รวม `topics/drrs.md` + `knowledge/drrs-platform.md` เป็น `knowledge/drrs.md` หน้าเดียว; ย้าย `knowledge/organization.md` → `about/organization.md`; `knowledge/blackspots.md` → `datasets/accidents-api/blackspots.md`; `topics/digital-twin-sumo.md` → `knowledge/digital-twin-sumo.md`
+- ปรับโครงสร้างเป็น 4 เสาหลัก: `about/` (index, organization, guide, glossary) · `knowledge/` (drrs ทฤษฎีและวิธีใช้, thairap, digital-twin-sumo, data-sources, accidents-api, rais) · `topics/` (index, bma-blackspots) · `datasets/` (index, incidents-2026 จาก generator, accidents-api/blackspots)
+- ย้ายหน้าชุดข้อมูลที่ generate ไป `wiki/datasets/incidents-2026/` (index, overview, schema, hotspots, queries, types/, provinces/, months/) และให้ `wiki/index.md` เป็นหน้าแรก iTIC Wiki; เพิ่ม `pillar` ใน frontmatter
+- รวมหน้า DRRS เป็น `knowledge/drrs.md` หน้าเดียว; ย้าย `knowledge/organization.md` → `about/organization.md`; `knowledge/blackspots.md` → `datasets/accidents-api/blackspots.md`; `topics/digital-twin-sumo.md` → `knowledge/digital-twin-sumo.md`
 - แก้ `scripts/build_wiki.py` (path, hub, dataset index, llms/README/AGENTS, category UI data) + `ui/app.js`, `ui/index.html`, `ui/styles.css` (หมวด about/dataset, sidebar 4 เสา, breadcrumb, ลิงก์แดชบอร์ด)
 - รัน `python scripts/build_wiki.py` — 134 md files, 68,012 records; ตรวจลิงก์ .md ภายใน wiki ไม่พบลิงก์เสีย
+
+## 2026-12-29 — ปรับเนื้อหา/รูปแบบตามข้อเสนอ + เพิ่มกรณีศึกษา 2 หน้า
+- แก้คำศัพท์ RVP เป็น "บริษัท กลางคุ้มครองผู้ประสบภัยจากรถ จำกัด (Road Accident Victims Protection)"
+- เปลี่ยนชื่อหมวด: องค์ความรู้ → เครื่องมือและมาตรฐาน, หน้าเรื่อง → กรณีศึกษา; ปรับหน้าแรกให้เริ่มจากคำถามและใช้ชื่อหน้าเป็นลิงก์
+- ย้ายรายละเอียดทางเทคนิคภายในของ DRRS ออกจากหน้าสาธารณะ; หน้าสาธารณะเหลือทฤษฎีและวิธีใช้
+- เพิ่มสรุป 3 บรรทัดในหน้าเครื่องมือ/มาตรฐาน; เพิ่มผู้ตรวจทานและลิงก์แจ้งแก้ไข GitHub Issues ทุกหน้า reader
+- ย้ายข้อจำกัดชุดข้อมูลฉบับเต็มไปอยู่ที่ `wiki/datasets/incidents-2026/overview.md` ที่เดียว หน้าอื่นลิงก์มาแทน
+- ปรับ `wiki/about/guide.md` ให้เหลือวิธีหาคำตอบ/วิธีถาม AI; ย้ายวิธี build/parquet/commit/PII ไป `AGENTS.md`/`README.md`
+- เพิ่มกรณีศึกษา `wiki/topics/highway-4-km151.md` และ `wiki/topics/flood-sep-oct-2026.md` (ไม่ hardcode ตัวเลขชุดข้อมูล)
+- ปรับ UI: ลบชื่อ/ป้ายเดิมออก, ซ่อนกราฟและแผง context ด้านขวาเป็นค่าเริ่มต้น, footer แสดงผู้ตรวจทาน/แจ้งแก้ไข, ตัด sources/log ออกจาก UI data
+- รัน `python scripts/build_wiki.py` — 136 md files, 68,012 records; 133 reader pages มี reviewer/footer ครบ; ตรวจลิงก์ .md ไม่พบลิงก์เสีย

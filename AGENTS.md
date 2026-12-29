@@ -9,10 +9,10 @@
 - `scripts/data/thailand_provinces.geojson` — ขอบเขตจังหวัด simplified (apisit/thailand.json)
 - `derived/` — parquet หลัก, csv.gz, stats.json, README.md (ไม่ commit)
 - `wiki/` — 4 เสาหลัก:
-  - `index.md` (generated) — iTIC Hub
+  - `index.md` (generated) — หน้าแรก iTIC Wiki
   - `about/` — iTIC คืออะไร, วิธีใช้ (`guide.md`), คำศัพท์ (`glossary.md`), องค์กร (`organization.md`) — เขียนมือ, `pillar: about`
-  - `knowledge/` — องค์ความรู้/เครื่องมือ: `drrs.md` (ทฤษฎี + implementation รวมหน้าเดียว), `thairap.md`, `digital-twin-sumo.md`, `data-sources.md`, `accidents-api.md`, `rais.md` — เขียนมือ, `pillar: knowledge`
-  - `topics/` — หน้าเรื่อง/โครงการ/กรณีศึกษา (เช่น `bma-blackspots.md`) — เขียนมือ, `pillar: topics`
+  - `knowledge/` — เครื่องมือและมาตรฐาน: `drrs.md` (ทฤษฎีและวิธีใช้), `thairap.md`, `digital-twin-sumo.md`, `data-sources.md`, `accidents-api.md`, `rais.md` — เขียนมือ, `pillar: knowledge`; แต่ละหน้ามีสรุป 3 บรรทัดก่อนรายละเอียด/สูตร
+  - `topics/` — กรณีศึกษา: `bma-blackspots.md`, `highway-4-km151.md`, `flood-sep-oct-2026.md` — เขียนมือ, `pillar: topics`
   - `datasets/` — `index.md` (เขียนมือ), `incidents-2026/` (generated: `index.md`, `overview.md`, `schema.md`, `hotspots.md`, `queries.md`, `types/`, `provinces/`, `months/`), `accidents-api/blackspots.md` (เขียนมือ) — `pillar: datasets`
   - `sources.md`, `log.md` (generated/append), `notes/` (เขียนมือ ไม่ถูกเขียนทับ)
 - `ui/` — static web UI: reader + Obsidian-style knowledge graph + dashboard (แผนที่จังหวัด/กราฟ ECharts) — `index.html`, `styles.css`, `app.js`, `vendor/` (d3, marked, echarts; hand-written/static; แก้ได้) และ `ui/data.js` (generated — pages + link graph + summary + `charts` จาก `build_dashboard_payload()`; ห้ามแก้มือ ให้รัน `scripts/build_wiki.py`)
@@ -28,15 +28,28 @@
 7. ห้ามนำตัวเลขจากชุดข้อมูลคนละชุดกัน (event2026, Accidents API, HAIMS/ThaiRAP, BMA ฯลฯ) มาบวกหรือเทียบตรง ๆ
 8. ทุกครั้งที่ build ให้เพิ่มบันทึกใน `wiki/log.md` (สคริปต์ทำให้อัตโนมัติ); แก้หน้าเขียนมือแล้วให้เพิ่มบันทึกเอง
 9. **ห้าม commit ข้อมูลดิบหรือ `derived/` ขึ้น public repo** — `data/incidents/*.csv` และ `derived/` มีอีเมลผู้รายงาน (PII) และไฟล์ใหญ่ `.gitignore` ตัดไว้แล้ว; อย่าลบ `mask_contributor()` ใน `write_overview()` เพราะหน้านี้ถูกฝังลง `ui/data.js` ที่เผยแพร่สาธารณะ
+10. หน้าเครื่องมือ/มาตรฐานใน `knowledge/` ต้องมีสรุปภาษาเรียบง่าย 3 บรรทัดก่อนรายละเอียดหรือสูตร; หน้าทุกหน้าต้องมี `reviewer` และลิงก์แจ้งแก้ไข; ข้อจำกัดชุดข้อมูลฉบับเต็มเก็บที่ `wiki/datasets/incidents-2026/overview.md` ที่เดียว
 
-## วิธี build
+## วิธี build และข้อมูลเชิงเครื่อง
 ```bash
+pip install pandas numpy geopandas pyarrow
 python scripts/build_wiki.py                       # ใช้ค่าเริ่มต้น data/incidents/event2026.csv
 python scripts/build_wiki.py --input path/to.csv   # ระบุไฟล์เอง
 ```
+- สคริปต์เขียนทับหน้า generated (`wiki/index.md`, `wiki/datasets/incidents-2026/**`, `wiki/sources.md`), `derived/`, `ui/data.js`, `README.md`, `llms.txt`, `AGENTS.md` และเพิ่มบันทึกใน `wiki/log.md`; **ไม่แตะ** หน้าเขียนมือและไฟล์ static `ui/index.html`, `ui/app.js`, `ui/styles.css`
+- `derived/incidents_clean.parquet` — ตารางหลัก 1 แถว/1 `eid` พร้อมคอลัมน์คำนวณ; `derived/incidents_clean.csv.gz` — สำเนา CSV gzip; `derived/stats.json` — ค่าสรุปทั้งหมด
+- ตัวเลขเฉพาะเจาะจงให้ query parquet (DuckDB/pandas) ตามตัวอย่างใน `wiki/datasets/incidents-2026/queries.md` แทนการบวกมือ
+- UI อยู่ที่ `ui/index.html`, `ui/app.js`, `ui/styles.css` (static แก้มือได้) และอ่าน `ui/data.js` (generated; ห้ามแก้มือ)
+
+## กติกาการ commit และการเผยแพร่
+- **ห้าม commit** `data/incidents/*.csv` หรือ `derived/` — มีอีเมลผู้รายงาน (PII) และไฟล์ใหญ่ `.gitignore` ตัดไว้แล้ว
+- ตรวจ `git status` ก่อน commit; หน้าเขียนมือต้องมี `generated: false`, `pillar`, `reviewer` และส่วน "ผู้ตรวจทาน/แจ้งแก้ไข" ท้ายหน้า
+- หน้าทุกหน้าต้องมีชื่อผู้ตรวจทานและลิงก์แจ้งแก้ไข (GitHub Issues) — generated pages ได้จาก `frontmatter()`/`review_footer()` อัตโนมัติ
+- ข้อจำกัดฉบับเต็มอยู่ที่ `wiki/datasets/incidents-2026/overview.md` เท่านั้น หน้าอื่นให้ลิงก์มาที่หน้านี้แทนการคัดลอกซ้ำ
+- รายละเอียดภายใน/โค้ดที่ยังไม่เผยแพร่ให้เก็บใน `private/` (อยู่ใน `.gitignore`) ห้ามใส่ใน `wiki/` หรือ `wiki/notes/`
 
 ## Workflow: ตอบคำถาม
-1. เปิด `wiki/index.md` → เลือกเสา: `about/` (iTIC/วิธีใช้/ศัพท์), `knowledge/` (DRRS/ThaiRAP/SUMO/API), `topics/` (โครงการ), `datasets/` (ชุดข้อมูล)
+1. เปิด `wiki/index.md` → เริ่มจากคำถาม หรือเลือกหมวด: `about/` (iTIC/วิธีใช้/ศัพท์), `knowledge/` (เครื่องมือและมาตรฐาน: DRRS/ThaiRAP/SUMO/API), `topics/` (กรณีศึกษา), `datasets/` (ชุดข้อมูล)
 2. ตัวเลขชุดรายงานเหตุการณ์: อ่านหน้าภายใต้ `wiki/datasets/incidents-2026/` (overview, schema, types/<slug>.md, provinces/<slug>.md, months/YYYY-MM.md)
 3. ตัวเลขเฉพาะเจาะจง: query `derived/incidents_clean.parquet` (DuckDB/pandas — ดู `wiki/datasets/incidents-2026/queries.md`) แทนการบวกมือ
 4. ระบุข้อจำกัดเสมอ: จำนวนรายงาน vs เหตุการณ์จริง, `stop` ค่าเริ่มต้น 60 นาที, ช่วงข้อมูล ม.ค.–พ.ย. 2026, อคติผู้รายงาน (RVP/DOH Admin ฯลฯ)

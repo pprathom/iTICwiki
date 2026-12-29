@@ -2,6 +2,7 @@
 page_type: "sources"
 generated: true
 updated: "2026-12-29"
+reviewer: "ทีม iTIC Wiki"
 ---
 
 # แหล่งข้อมูลและไฟล์ที่สร้าง (Sources & artifacts)
@@ -26,7 +27,7 @@ updated: "2026-12-29"
 | ไฟล์ | ขนาด | SHA-256 (16 ตัวแรก) |
 | --- | --- | --- |
 | `derived/incidents_clean.parquet` | 13,579,483 bytes | `c245c3fc3d4b768f…` |
-| `derived/incidents_clean.csv.gz` | 8,330,376 bytes | `bc1591c499fddd42…` |
+| `derived/incidents_clean.csv.gz` | 8,330,376 bytes | `97f77eb3364d2304…` |
 | `derived/stats.json` | 76,468 bytes | `977ce5a0aa9f0d08…` |
 
 - `derived/incidents_clean.parquet` — ตารางหลัก 68,012 แถว (1 แถว/1 eid) ดู schema ที่ [schema.md](datasets/incidents-2026/schema.md)

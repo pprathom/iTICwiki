@@ -2,10 +2,17 @@
 page_type: "knowledge"
 pillar: "knowledge"
 generated: false
-updated: "2026-12-28"
+updated: "2026-12-29"
+reviewer: "ทีม iTIC Wiki"
 ---
 
 # ชุดข้อมูลเปิด ฟีด และมาตรฐาน
+
+## อ่านสั้น ๆ (3 บรรทัด)
+
+- iTIC เปิดชุดข้อมูลและฟีดการเดินทาง/เหตุการณ์จราจรให้ประชาชนและนักพัฒนาใช้ต่อ
+- แต่ละชุดมีสัญญาอนุญาตต่างกัน จึงต้องตรวจก่อนนำไปใช้และระบุแหล่งที่มา
+- ชุดข้อมูลเปิดอย่าง Location Table อ้างอิงมาตรฐาน มอก. 2604
 
 ## ชุดข้อมูลเปิด
 
@@ -26,9 +33,13 @@ updated: "2026-12-28"
 ## เอกสารอ้างอิง
 
 - [Data dictionary ของฟีดเหตุการณ์](https://traffic.longdo.com/feed/doc/event_datadict.rtf)
-- [รหัสเหตุการณ์](https://traffic.longdo.com/feed/doc/event_code.csv) ดูตารางใน [schema](../datasets/incidents-2026/schema.md)
+- [รหัสเหตุการณ์](https://traffic.longdo.com/feed/doc/event_code.csv) ดูตารางใน [Schema / นิยามข้อมูล](../datasets/incidents-2026/schema.md)
 
-ดึงข้อมูล 2026-12-28
+ดึงข้อมูล 2026-12-29
 
-- [องค์ความรู้ทั้งหมด](index.md)
+## หน้าที่เกี่ยวข้อง
+
+- [เครื่องมือและมาตรฐานทั้งหมด](index.md)
 - [หน้าแรกของวิกิ](../index.md)
+
+> ผู้ตรวจทาน: ทีม iTIC Wiki · พบข้อมูลผิดหรือลิงก์เสีย? [แจ้งแก้ไขที่ GitHub Issues](https://github.com/pprathom/iTICwiki/issues/new)

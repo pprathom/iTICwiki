@@ -9,6 +9,7 @@ slug: "phra-nakhon-si-ayutthaya"
 records: 731
 updated: "2026-12-29"
 source: "data/incidents/event2026.csv"
+reviewer: "ทีม iTIC Wiki"
 ---
 
 # พระนครศรีอยุธยา — Phra Nakhon Si Ayutthaya (ภาคกลาง)
@@ -75,8 +76,9 @@ source: "data/incidents/event2026.csv"
 | 10 | คลองจิก | 15 | 2.1% |
 
 ## ข้อควรระวัง
-- `stop` ส่วนใหญ่เป็น `start` + 60 นาที (ค่า default เมื่อไม่ทราบเวลาสิ้นสุด)
 - การจับคู่จังหวัดใช้พิกัด (spatial join) กับขอบเขตจังหวัดแบบ simplified; จุดชายฝั่ง/ชายแดนอาจคลาดเคลื่อนเล็กน้อย
+
+ข้อจำกัดและคุณภาพข้อมูลฉบับเต็มดูที่ [ภาพรวมชุดข้อมูล](../overview.md) — ตัวเลขคือจำนวนรายงานหลัง dedupe ไม่ใช่จำนวนเหตุการณ์จริง และ `stop` ส่วนใหญ่เป็นค่าเริ่มต้น 60 นาที
 
 
 ## วิธีดึงข้อมูล
@@ -98,3 +100,5 @@ LIMIT 20;
 - [ภาพรวมชุดข้อมูล](../overview.md)
 - [ชุดข้อมูลรายงานเหตุการณ์ 2569](../index.md)
 - [หน้าแรกของวิกิ](../../../index.md)
+
+> ผู้ตรวจทาน: ทีม iTIC Wiki · พบข้อมูลผิดหรือลิงก์เสีย? [แจ้งแก้ไขที่ GitHub Issues](https://github.com/pprathom/iTICwiki/issues/new)

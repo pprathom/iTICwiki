@@ -10,7 +10,7 @@
   if (!DATA || !DATA.pages) {
     document.body.innerHTML =
       '<div style="padding:2rem;font-family:sans-serif">' +
-      'ไม่พบ <code>ui/data.js</code> — กรุณารัน <code>python scripts/build_wiki.py</code> เพื่อสร้างข้อมูล UI</div>';
+      'ไม่พบข้อมูลสำหรับแสดงผล — กรุณาโหลดหน้าใหม่อีกครั้ง</div>';
     return;
   }
 
@@ -21,9 +21,9 @@
 
   const CAT_ORDER = ['index', 'about', 'knowledge', 'topic', 'dataset', 'type', 'province', 'month', 'core'];
   const CAT_LABEL = {
-    index: 'iTIC Hub', about: 'เกี่ยวกับ iTIC', knowledge: 'องค์ความรู้', topic: 'หน้าเรื่อง',
+    index: 'iTIC Wiki', about: 'เกี่ยวกับ iTIC', knowledge: 'เครื่องมือและมาตรฐาน', topic: 'กรณีศึกษา',
     dataset: 'ชุดข้อมูล', type: 'ประเภทเหตุการณ์', province: 'จังหวัด', month: 'เดือน',
-    core: 'แหล่งข้อมูล/บันทึก', unknown: 'อื่น ๆ',
+    core: 'อื่น ๆ', unknown: 'อื่น ๆ',
   };
   const DATASET_PREFIX = 'datasets/incidents-2026/';
 
@@ -795,18 +795,18 @@
     const groups = [
       {
         key: 'main', title: 'iTIC Wiki',
-        items: ['index.md', 'sources.md', 'log.md'].filter((id) => pages[id]),
+        items: ['index.md'].filter((id) => pages[id]),
       },
       {
         key: 'about', title: 'เกี่ยวกับ iTIC',
         items: all.filter((p) => p.id.startsWith('about/')).map((p) => p.id).sort(firstIndex('about/')),
       },
       {
-        key: 'knowledge', title: 'องค์ความรู้',
+        key: 'knowledge', title: 'เครื่องมือและมาตรฐาน',
         items: all.filter((p) => p.id.startsWith('knowledge/')).map((p) => p.id).sort(firstIndex('knowledge/')),
       },
       {
-        key: 'topics', title: 'หน้าเรื่อง',
+        key: 'topics', title: 'กรณีศึกษา',
         items: all.filter((p) => p.id.startsWith('topics/')).map((p) => p.id).sort(firstIndex('topics/')),
       },
       {
@@ -967,6 +967,7 @@
   }
 
   function renderContext(p) {
+    if (!$('#backlinkCount')) return;
     const inc = (inbound.get(p.id) || []).slice().sort((a, b) =>
       ((pages[b].records || 0) - (pages[a].records || 0)) || pages[a].label.localeCompare(pages[b].label, 'th'));
     const out = (p.links || []).slice().sort((a, b) =>
@@ -992,6 +993,7 @@
 
   function renderTOC(items) {
     const el = $('#toc');
+    if (!el) return;
     if (!items.length) {
       el.innerHTML = '<div class="empty-hint">หน้านี้ไม่มีหัวข้อ</div>';
       return;
@@ -1040,6 +1042,7 @@
 
   function renderLocalGraph() {
     const svgEl = $('#localGraph');
+    if (!svgEl) return;
     if (localGraph) { localGraph.destroy(); localGraph = null; }
     const sub = localSubgraph(state.pageId, state.localDepth);
     const emptyEl = $('#localGraphEmpty');
@@ -1069,29 +1072,34 @@
 
   function initReaderUI() {
     const ctxPane = $('.context-pane');
-    ctxPane.addEventListener('click', (e) => {
-      const b = e.target.closest('[data-goto]');
-      if (b) navigatePage(b.dataset.goto);
-      const tocBtn = e.target.closest('.toc-item');
-      if (tocBtn) scrollToAnchor($('#doc'), tocBtn.dataset.anchor);
-    });
+    if (ctxPane) {
+      ctxPane.addEventListener('click', (e) => {
+        const b = e.target.closest('[data-goto]');
+        if (b) navigatePage(b.dataset.goto);
+        const tocBtn = e.target.closest('.toc-item');
+        if (tocBtn) scrollToAnchor($('#doc'), tocBtn.dataset.anchor);
+      });
+      const depthSeg = $('#localDepth');
+      if (depthSeg) {
+        depthSeg.querySelectorAll('button').forEach((b) => {
+          b.classList.toggle('active', parseInt(b.dataset.depth, 10) === state.localDepth);
+        });
+        depthSeg.addEventListener('click', (e) => {
+          const b = e.target.closest('button[data-depth]');
+          if (!b) return;
+          state.localDepth = parseInt(b.dataset.depth, 10) === 2 ? 2 : 1;
+          depthSeg.querySelectorAll('button').forEach((x) => x.classList.toggle('active', x === b));
+          try { localStorage.setItem('iticwiki-depth', String(state.localDepth)); } catch (err) { /* ignore */ }
+          renderLocalGraph();
+        });
+      }
+    }
     $('#breadcrumb').addEventListener('click', (e) => {
       const b = e.target.closest('[data-goto]');
       if (b) navigatePage(b.dataset.goto);
     });
-    $('#openGraphBtn').addEventListener('click', () => openInGraph(state.pageId));
-    const depthSeg = $('#localDepth');
-    depthSeg.querySelectorAll('button').forEach((b) => {
-      b.classList.toggle('active', parseInt(b.dataset.depth, 10) === state.localDepth);
-    });
-    depthSeg.addEventListener('click', (e) => {
-      const b = e.target.closest('button[data-depth]');
-      if (!b) return;
-      state.localDepth = parseInt(b.dataset.depth, 10) === 2 ? 2 : 1;
-      depthSeg.querySelectorAll('button').forEach((x) => x.classList.toggle('active', x === b));
-      try { localStorage.setItem('iticwiki-depth', String(state.localDepth)); } catch (err) { /* ignore */ }
-      renderLocalGraph();
-    });
+    const graphBtn = $('#openGraphBtn');
+    if (graphBtn) graphBtn.addEventListener('click', () => openInGraph(state.pageId));
     $('#sidebarBtn').addEventListener('click', () => {
       const rv = $('#readerView');
       if (window.innerWidth <= 760) rv.classList.toggle('sidebar-open');
@@ -1150,24 +1158,18 @@
     renderTOC(toc);
 
     const upd = p.meta && p.meta.updated ? p.meta.updated : DATA.generatedOn;
+    const reviewer = (p.meta && p.meta.reviewer) || 'ทีม iTIC Wiki';
     const fn = document.createElement('div');
     fn.className = 'doc-footnote';
-    const isGenerated = !!(p.meta && p.meta.generated === true);
-    fn.innerHTML = `iTIC Wiki · มูลนิธิ iTIC (CC BY 4.0) · หน้านี้สร้างอัตโนมัติโดย <code>scripts/build_wiki.py</code> · ไฟล์ <code>wiki/${esc(p.id)}</code>` +
-      (upd ? ` · อัปเดต ${esc(upd)}` : '') + ' · ห้ามแก้ไฟล์นี้ด้วยมือ';
-    if (p.category === 'topic') {
-      fn.textContent = 'หน้าเรื่อง · ไฟล์ wiki/' + p.id + (upd ? ' · อัปเดต ' + upd : '');
-    } else if (p.category === 'knowledge') {
-      fn.textContent = 'มูลนิธิ iTIC · องค์ความรู้ · ไฟล์ wiki/' + p.id + (upd ? ' · อัปเดต ' + upd : '');
-    } else if (p.category === 'about') {
-      fn.textContent = 'เกี่ยวกับ iTIC · หน้าเขียนมือ · ไฟล์ wiki/' + p.id + (upd ? ' · อัปเดต ' + upd : '');
-    } else if (p.category === 'dataset' && !isGenerated) {
-      fn.textContent = 'ชุดข้อมูล · หน้าเขียนมือ · ไฟล์ wiki/' + p.id + (upd ? ' · อัปเดต ' + upd : '');
-    }
+    fn.innerHTML = `ผู้ตรวจทาน: ${esc(reviewer)}` +
+      (upd ? ` · อัปเดต ${esc(upd)}` : '') +
+      ' · พบข้อมูลผิดหรือลิงก์เสีย? <a href="https://github.com/pprathom/iTICwiki/issues/new" target="_blank" rel="noopener noreferrer">แจ้งแก้ไขที่ GitHub Issues</a>';
     article.appendChild(fn);
 
-    renderContext(p);
-    renderLocalGraph();
+    if ($('.context-pane')) {
+      renderContext(p);
+      renderLocalGraph();
+    }
     $('#docPane').scrollTop = 0;
     document.title = `${p.label} · iTIC Wiki`;
   }
@@ -1724,8 +1726,8 @@
     const foot = $('#dashFoot');
     if (foot) {
       foot.innerHTML =
-        `ตัวเลขทั้งหมดคำนวณจาก <code>derived/incidents_clean.parquet</code> แล้วฝังใน <code>ui/data.js</code> (generated โดย <code>scripts/build_wiki.py</code>) · เปิดไฟล์นี้แบบออฟไลน์ได้ · ` +
-        `รายงาน ≠ เหตุการณ์จริง และไม่ควรนำ <code>duration_min</code> ไปใช้เป็นระยะเวลาเหตุการณ์`;
+        `ตัวเลขทั้งหมดเป็นจำนวนรายงานหลัง dedupe ด้วย <code>eid</code> · รายงาน ≠ เหตุการณ์จริง และไม่ควรนำ <code>duration_min</code> ไปใช้เป็นระยะเวลาเหตุการณ์ · ` +
+        `<a href="#/page/datasets/incidents-2026/overview.md">อ่านข้อจำกัดฉบับเต็ม</a>`;
     }
   }
 

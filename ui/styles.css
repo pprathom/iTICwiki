@@ -274,12 +274,12 @@ body[data-view="graph"] #sidebarBtn { display: none; }
 
 .reader-view {
   display: grid;
-  grid-template-columns: 286px minmax(0, 1fr) 336px;
+  grid-template-columns: 286px minmax(0, 1fr);
   min-height: 0;
   height: calc(100vh - var(--topbar-h));
   height: calc(100dvh - var(--topbar-h));
 }
-.reader-view.sidebar-hidden { grid-template-columns: minmax(0, 1fr) 336px; }
+.reader-view.sidebar-hidden { grid-template-columns: minmax(0, 1fr); }
 .reader-view.sidebar-hidden .sidebar { display: none; }
 
 /* ---------- Sidebar ---------- */
@@ -632,20 +632,12 @@ html[data-theme="dark"] .markdown-body blockquote strong { color: #c7d4ff; }
   line-height: 1.7;
 }
 .doc-footnote code { font-size: 11px; }
+.doc-footnote a { color: var(--accent); text-decoration: none; }
+.doc-footnote a:hover { text-decoration: underline; }
 
-/* ---------- Context pane ---------- */
+/* ---------- Context pane (hidden by default) ---------- */
 
-.context-pane {
-  min-width: 0;
-  min-height: 0;
-  overflow-y: auto;
-  padding: 14px 14px 26px;
-  background: var(--panel);
-  border-left: 1px solid var(--border);
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
+.context-pane { display: none !important; }
 
 .card {
   background: var(--panel-2);
@@ -1393,8 +1385,8 @@ input[type="range"]::-moz-range-thumb { width: 12px; height: 12px; border-radius
    ========================================================================== */
 
 @media (max-width: 1240px) {
-  .reader-view { grid-template-columns: 270px minmax(0, 1fr) 300px; }
-  .reader-view.sidebar-hidden { grid-template-columns: minmax(0, 1fr) 300px; }
+  .reader-view { grid-template-columns: 270px minmax(0, 1fr); }
+  .reader-view.sidebar-hidden { grid-template-columns: minmax(0, 1fr); }
   .markdown-body { padding: 24px 30px 80px; }
 }
 

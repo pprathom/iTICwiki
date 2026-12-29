@@ -16,3 +16,6 @@ desktop.ini
 # --- local env / secrets ---
 .env
 .env.*
+
+# --- private internal docs (not for public repo) ---
+private/

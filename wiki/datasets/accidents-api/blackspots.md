@@ -3,6 +3,7 @@ page_type: "dataset_analysis"
 pillar: "datasets"
 generated: false
 updated: "2026-12-29"
+reviewer: "ทีม iTIC Wiki"
 ---
 
 # จุดเสี่ยงจาก Accidents API
@@ -66,6 +67,8 @@ updated: "2026-12-29"
 
 > ชุดข้อมูลนี้เป็นผลวิเคราะห์จาก **iTIC Accidents API** (อุบัติเหตุปี 2569) คนละชุดข้อมูลกับ [ชุดข้อมูลรายงานเหตุการณ์ 2569](../incidents-2026/index.md) — ห้ามนำตัวเลขมาบวกกัน
 
-- [ชุดข้อมูลทั้งหมด](../index.md)
-- [คู่มือ iTIC Accidents API](../../knowledge/accidents-api.md)
+- [ชุดข้อมูลและผลวิเคราะห์ทั้งหมด](../index.md)
+- [iTIC Accidents API](../../knowledge/accidents-api.md)
 - [หน้าแรกของวิกิ](../../index.md)
+
+> ผู้ตรวจทาน: ทีม iTIC Wiki · พบข้อมูลผิดหรือลิงก์เสีย? [แจ้งแก้ไขที่ GitHub Issues](https://github.com/pprathom/iTICwiki/issues/new)

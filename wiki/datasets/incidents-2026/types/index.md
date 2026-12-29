@@ -4,6 +4,7 @@ pillar: "datasets"
 generated: true
 section: "types"
 updated: "2026-12-29"
+reviewer: "ทีม iTIC Wiki"
 ---
 
 # ประเภทเหตุการณ์ทั้งหมด (Incident types)
@@ -35,3 +36,5 @@ updated: "2026-12-29"
 
 - [กลับไปหน้าชุดข้อมูลรายงานเหตุการณ์ 2569](../index.md)
 - [หน้าแรกของวิกิ](../../../index.md)
+
+> ผู้ตรวจทาน: ทีม iTIC Wiki · พบข้อมูลผิดหรือลิงก์เสีย? [แจ้งแก้ไขที่ GitHub Issues](https://github.com/pprathom/iTICwiki/issues/new)

@@ -3,6 +3,7 @@ page_type: "about"
 pillar: "about"
 generated: false
 updated: "2026-12-29"
+reviewer: "ทีม iTIC Wiki"
 ---
 
 # คำศัพท์และตัวย่อ
@@ -19,7 +20,7 @@ updated: "2026-12-29"
 | **hotspot** | ชื่อสถานที่/เส้นทางที่สกัดจากหัวเรื่องและปรับให้เป็นมาตรฐาน |
 | **incident_id** | รหัสเหตุการณ์ประมาณ: สำหรับน้ำท่วมจะรวมรายงานจุดเดิมที่อยู่ใกล้กันและเวลาใกล้กัน |
 | **passability** | สถานะผ่านได้/ผ่านไม่ได้/ไม่ระบุ (เฉพาะเหตุน้ำท่วม) |
-| **RVP** | ระบบรับแจ้งเหตุ/ข้อมูลของหน่วยงานร่วม (Road Volunteer Police) — ผู้รายงานกลุ่มหนึ่ง |
+| **RVP** | บริษัท กลางคุ้มครองผู้ประสบภัยจากรถ จำกัด (Road Accident Victims Protection) — หน่วยงานที่ส่งข้อมูลอุบัติเหตุเข้าระบบ iTIC |
 | **DOH / กรมทางหลวง** | กรมทางหลวง กระทรวงคมนาคม |
 
 ## ความปลอดภัยทางถนนและเครื่องมือ
@@ -31,7 +32,7 @@ updated: "2026-12-29"
 | **HSMS** | ระบบบริหารจัดการความปลอดภัยทางหลวงของกรมทางหลวง (ผลประเมินแบบ iRAP) |
 | **HAIMS** | ฐานข้อมูลอุบัติเหตุบนทางหลวงของกรมทางหลวง |
 | **Black Spot** | บริเวณอันตราย/จุดเสี่ยงที่คัดเลือกเพื่อปรับปรุง |
-| **DRRS** | Dynamic Road Risk Score — กรอบวินิจฉัยความเสี่ยงถนน 4 เลนส์ (ดู [../knowledge/drrs.md](../knowledge/drrs.md)) |
+| **DRRS** | Dynamic Road Risk Score — กรอบวินิจฉัยความเสี่ยงถนน 4 เลนส์ (ดู [DRRS — ทฤษฎีและวิธีใช้](../knowledge/drrs.md)) |
 | **SR / Speed Risk** | คะแนนความเสี่ยงด้านพฤติกรรมความเร็ว (เลนส์ 2) |
 | **CL / Crash Legacy** | คะแนนความเสี่ยงจากประวัติอุบัติเหตุด้วย Network KDE (เลนส์ 3) |
 | **NKDE** | Network Kernel Density Estimation — ประมาณความหนาแน่นอุบัติเหตุตามแนวถนน |
@@ -42,6 +43,8 @@ updated: "2026-12-29"
 | **RAIS** | ระบบบริหารความปลอดภัยทางถนนของ iTIC (`rais.iticfoundation.org`) |
 | **Accidents API** | API ข้อมูลอุบัติเหตุของ iTIC (`api.iticfoundation.org/accidents`) |
 | **DSR** | ตัวแปรความเสี่ยงในข้อมูล ThaiRAP (เช่น `car_before_dsr`, `car_dsr`, `car_after_dsr`) — ใช้ auto-detect คีย์ Star Rating |
+
+> ผู้ตรวจทาน: ทีม iTIC Wiki · พบข้อมูลผิดหรือลิงก์เสีย? [แจ้งแก้ไขที่ GitHub Issues](https://github.com/pprathom/iTICwiki/issues/new)
 
 - [เกี่ยวกับ iTIC Wiki](index.md)
 - [หน้าแรกของวิกิ](../index.md)

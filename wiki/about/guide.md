@@ -3,49 +3,41 @@ page_type: "about"
 pillar: "about"
 generated: false
 updated: "2026-12-29"
+reviewer: "ทีม iTIC Wiki"
 ---
 
 # วิธีใช้วิกิและการถามคำถาม
 
-## เลือกหน้าให้ตรงกับคำถาม
+## วิธีหาคำตอบ
 
-| ถ้าถามว่า | ไปที่ |
+| ถ้าอยากรู้เรื่อง | ไปที่ |
 | --- | --- |
-| iTIC คืออะไร วิกินี้ใช้อย่างไร คำนี้หมายถึงอะไร | [about/index.md](index.md) |
-| มาตรฐาน/วิธี/เครื่องมือ/ระบบ คืออะไร (DRRS, ThaiRAP/iRAP, SUMO, Accidents API, RAIS) | [../knowledge/index.md](../knowledge/index.md) |
-| โครงการหรือการนำไปใช้จริงเป็นอย่างไร (เช่น โครงการของ กทม.) | [../topics/index.md](../topics/index.md) |
-| ตัวเลข/ตาราง/รายจังหวัด/รายเดือนของชุดข้อมูล | [../datasets/index.md](../datasets/index.md) |
+| ถนนไหนเสี่ยง? ต้องดูอะไรบ้าง | [สถานที่/เส้นทางที่พบบ่อย](../datasets/incidents-2026/hotspots.md) · [DRRS — ทฤษฎีและวิธีใช้](../knowledge/drrs.md) · [ThaiRAP — Star Rating และผลประเมินของกรมทางหลวง](../knowledge/thairap.md) |
+| กทม. แก้จุดเสี่ยงอย่างไร | [การแก้จุดเสี่ยงของกรุงเทพมหานคร](../topics/bma-blackspots.md) |
+| ทางหลวงหมายเลข 4 กม. 151+500 เสี่ยงตรงไหน | [กรณีศึกษา ทล.4 กม. 151+500](../topics/highway-4-km151.md) |
+| น้ำท่วม ก.ย.–ต.ค. 2569 เกิดอะไรขึ้น | [กรณีศึกษาน้ำท่วม ก.ย.–ต.ค. 2569](../topics/flood-sep-oct-2026.md) · [น้ำท่วม](../datasets/incidents-2026/types/flooding.md) |
+| ตัวเลขชุดข้อมูลรายงานเหตุการณ์ 2569 | [หน้าหลักชุดข้อมูลรายงานเหตุการณ์ 2569](../datasets/incidents-2026/index.md) · [ภาพรวมชุดข้อมูล](../datasets/incidents-2026/overview.md) |
+| DRRS, ThaiRAP, SUMO, Accidents API, RAIS คืออะไร | [เครื่องมือและมาตรฐาน](../knowledge/index.md) |
+| iTIC คืออะไร วิกินี้ใช้อย่างไร | [เกี่ยวกับ iTIC Wiki](index.md) · [มูลนิธิศูนย์ข้อมูลจราจรอัจฉริยะไทย](organization.md) |
+| คำศัพท์และตัวย่อ (RVP, eid, DRRS, SR, CL ฯลฯ) | [คำศัพท์และตัวย่อ](glossary.md) |
 
-## หน้าเขียนมือกับหน้าสร้างอัตโนมัติ
+## วิธีถาม AI ให้ได้คำตอบที่เชื่อถือได้
 
-- **หน้าเขียนมือ** (`generated: false`) — `about/`, `knowledge/`, `topics/`, `datasets/index.md`, `datasets/accidents-api/`, `notes/` แก้ไขได้โดยตรงในไฟล์ Markdown
-- **หน้าสร้างอัตโนมัติ** (`generated: true`) — ทุกหน้าภายใต้ `datasets/incidents-2026/` รวมถึง `wiki/index.md`, `wiki/sources.md`, `ui/data.js`, `README.md`, `llms.txt`, `AGENTS.md` ถูกเขียนทับโดย `scripts/build_wiki.py` ห้ามแก้มือ ให้แก้สคริปต์แล้วรัน `python scripts/build_wiki.py`
-- ทุกครั้งที่แก้หน้าเขียนมือ ให้เพิ่มบันทึกใน [../log.md](../log.md)
+- เลือกหน้าให้ตรงกับคำถามก่อน แล้วให้ AI อ่านหน้านั้นเป็นหลัก (เปิด [หน้าแรกของวิกิ](../index.md) ช่วยเลือก)
+- ขอให้ AI อ้างอิงชื่อหน้าและแยกตัวเลขชุดข้อมูลให้ชัด — ตัวเลขจากชุดข้อมูลคนละชุดห้ามนำมาบวกหรือเทียบกันตรง ๆ
+- ถามเรื่องตัวเลข ควรขอให้ตรวจทานกับหน้าต้นทางในชุดข้อมูล และเตือนเสมอว่าตัวเลขคือ **จำนวนรายงาน** ไม่ใช่จำนวนเหตุการณ์จริง
+- ใช้คำถามแบบระบุขอบเขต เช่น "ในชุดข้อมูลรายงานเหตุการณ์ 2569 น้ำท่วมเดือน ก.ย. มีรายงานที่ไหนมากที่สุด และข้อจำกัดในการตีความคืออะไร"
+- AI agent หรือ LLM ที่อ่านวิกินี้เริ่มต้นได้จาก [หน้าแรกของวิกิ](../index.md)
 
-## Workflow: ตอบคำถามจากข้อมูล
+## ข้อจำกัดของข้อมูล
 
-1. เปิด [../index.md](../index.md) แล้วเลือกเสาที่ตรงกับคำถาม
-2. ตัวเลขสรุป อ่านจากหน้าใน `datasets/incidents-2026/` (overview, types, provinces, months, hotspots) — หน้าพวกนี้คำนวณใหม่ทุกครั้งที่ build
-3. ตัวเลขเฉพาะเจาะจง ให้ query `derived/incidents_clean.parquet` โดยตรง (DuckDB/pandas) ตัวอย่างอยู่ใน [../datasets/incidents-2026/queries.md](../datasets/incidents-2026/queries.md) แทนการบวกมือจากตาราง
-4. ระบุข้อจำกัดทุกครั้ง:
-   - ตัวเลข = **จำนวนรายงาน (records)** หลัง dedupe ด้วย `eid` ไม่ใช่จำนวนเหตุการณ์ไม่ซ้ำเชิงกายภาพ
-   - `stop` ส่วนใหญ่เป็น `start` + 60 นาที (ค่าเริ่มต้นระบบ) ห้ามใช้ `duration_min` เป็นระยะเวลาจริง
-   - ข้อมูลรายงานเหตุการณ์ครอบคลุม ม.ค.–พ.ย. 2026 และมีอคติจากผู้รายงาน (RVP, DOH Admin ฯลฯ)
-   - ตัวเลขจากชุดข้อมูลคนละชุดกัน (เช่น `event2026.csv` กับ Accidents API หรือ HAIMS) ห้ามนำมาบวกกัน
+ก่อนใช้ตัวเลขจากชุดข้อมูลรายงานเหตุการณ์ ดูข้อจำกัดฉบับเต็มได้ที่ [ภาพรวมชุดข้อมูล — คุณภาพข้อมูลและข้อควรระวัง](../datasets/incidents-2026/overview.md) (สรุปสั้น: ตัวเลขคือจำนวนรายงานหลัง dedupe ไม่ใช่จำนวนเหตุการณ์จริง และ `stop` ส่วนใหญ่เป็นค่าเริ่มต้น 60 นาที)
 
-## คำถามที่พบบ่อยและหน้านำทาง
+## แจ้งแก้ไขหรือข้อเสนอแนะ
 
-- "ปี 2569 เกิดอุบัติเหตุเท่าไร" → [../datasets/incidents-2026/types/accident.md](../datasets/incidents-2026/types/accident.md) และ [../datasets/incidents-2026/overview.md](../datasets/incidents-2026/overview.md)
-- "น้ำท่วมจังหวัดไหนมาก" → [../datasets/incidents-2026/types/flooding.md](../datasets/incidents-2026/types/flooding.md) และ [../datasets/incidents-2026/provinces/index.md](../datasets/incidents-2026/provinces/index.md)
-- "DRRS คืออะไร ใช้โค้ดที่ไหน" → [../knowledge/drrs.md](../knowledge/drrs.md)
-- "ThaiRAP/ผลประเมินของกรมทางหลวง" → [../knowledge/thairap.md](../knowledge/thairap.md)
-- "SUMO/Digital Twin" → [../knowledge/digital-twin-sumo.md](../knowledge/digital-twin-sumo.md)
+พบข้อมูลผิด ลิงก์เสีย หรืออยากให้เพิ่มเนื้อหา แจ้งได้ที่ [GitHub Issues ของ iTIC Wiki](https://github.com/pprathom/iTICwiki/issues/new) — แต่ละหน้ามีชื่อผู้ตรวจทานระบุไว้ท้ายหน้า
 
-## การดูแลวิกิ
-
-- กติกาสำหรับ AI agent อยู่ที่ `AGENTS.md` ที่รากโปรเจกต์
-- ห้าม commit ข้อมูลดิบ `data/incidents/*.csv` หรือ `derived/` ขึ้น repo สาธารณะ เพราะมีอีเมลผู้รายงาน (PII) และไฟล์ขนาดใหญ่
-- อีเมลผู้รายงานในหน้าที่เผยแพร่ถูก mask ด้วย `mask_contributor()`
+> ผู้ตรวจทาน: ทีม iTIC Wiki · พบข้อมูลผิดหรือลิงก์เสีย? [แจ้งแก้ไขที่ GitHub Issues](https://github.com/pprathom/iTICwiki/issues/new)
 
 - [เกี่ยวกับ iTIC Wiki](index.md)
 - [หน้าแรกของวิกิ](../index.md)

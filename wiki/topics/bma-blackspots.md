@@ -4,11 +4,12 @@ pillar: "topics"
 generated: false
 status: "draft"
 updated: "2026-12-29"
+reviewer: "ทีม iTIC Wiki"
 ---
 
 # การแก้จุดเสี่ยงของกรุงเทพมหานคร
 
-> **สถานะ:** ร่างโดย AI จากสไลด์ของ กทม. ในงาน iTIC Forum 2026 รอตรวจ
+> **สถานะ:** ร่างจากสไลด์ของ กทม. ในงาน iTIC Forum 2026 รอตรวจ
 
 **สรุป:** กทม. รวมข้อมูลอุบัติเหตุจาก iTIC และ RVP กับการประเมินถนนของ ThaiRAP และหลักวิศวกรรม เพื่อจัดลำดับ แก้ไข และติดตามจุดเสี่ยง (หน้า 2–3)
 
@@ -84,13 +85,15 @@ updated: "2026-12-29"
 
 ## หน้าที่เกี่ยวข้อง
 
-- [DRRS — ทฤษฎีและการนำไปใช้จริง](../knowledge/drrs.md)
-- [ThaiRAP — Star Rating และผลประเมินของกรมทางหลวง (HSMS)](../knowledge/thairap.md)
+- [DRRS — ทฤษฎีและวิธีใช้](../knowledge/drrs.md)
+- [ThaiRAP — Star Rating และผลประเมินของกรมทางหลวง](../knowledge/thairap.md)
 - [จุดเสี่ยงจาก Accidents API (ผลวิเคราะห์)](../datasets/accidents-api/blackspots.md)
 - [กรุงเทพมหานคร — ชุดข้อมูลรายงานเหตุการณ์ 2569](../datasets/incidents-2026/provinces/bangkok.md)
-- [หน้าเรื่องทั้งหมด](index.md)
+- [กรณีศึกษาทั้งหมด](index.md)
 - [หน้าแรกของวิกิ](../index.md)
 
 ## แหล่งอ้างอิง
 
 รศ.ดร.วิศณุ ทรัพย์สมพล, *ประสบการณ์จริงการนำข้อมูลจาก iTIC RVP และ ThaiRAP มาใช้ในการลดอุบัติเหตุ*, 6th iTIC Forum, 1 ธันวาคม 2569 — [สไลด์ต้นฉบับ](https://drive.google.com/file/d/1nyeTzT8YhOs84C8j1TjIhCbShDnePEi-/view?usp=drive_link) · [หน้างาน](https://iticfoundation.org/project/itic-forum-2026/)
+
+> ผู้ตรวจทาน: ทีม iTIC Wiki · พบข้อมูลผิดหรือลิงก์เสีย? [แจ้งแก้ไขที่ GitHub Issues](https://github.com/pprathom/iTICwiki/issues/new)

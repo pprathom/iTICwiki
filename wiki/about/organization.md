@@ -3,6 +3,7 @@ page_type: "about"
 pillar: "about"
 generated: false
 updated: "2026-12-29"
+reviewer: "ทีม iTIC Wiki"
 ---
 
 # มูลนิธิศูนย์ข้อมูลจราจรอัจฉริยะไทย (iTIC)
@@ -18,6 +19,8 @@ updated: "2026-12-29"
 
 - <https://iticfoundation.org> (ดึงข้อมูล 2026-12-28)
 - <https://itic.longdo.com/opendata/>
+
+> ผู้ตรวจทาน: ทีม iTIC Wiki · พบข้อมูลผิดหรือลิงก์เสีย? [แจ้งแก้ไขที่ GitHub Issues](https://github.com/pprathom/iTICwiki/issues/new)
 
 - [เกี่ยวกับ iTIC Wiki](index.md)
 - [หน้าแรกของวิกิ](../index.md)

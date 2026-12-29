@@ -5,7 +5,7 @@ build_wiki.py — สร้าง "iTIC Wiki" (LLM Wiki) — หน้าชุ�
 
 อ่าน      : data/incidents/event2026.csv  (raw, ไม่แก้ไข)
 สร้าง     : derived/incidents_clean.parquet, derived/stats.json, derived/README.md
-            wiki/index.md (iTIC Hub), wiki/datasets/incidents-2026/*.md (overview, schema, hotspots, queries, types/, provinces/, months/)
+            wiki/index.md (หน้าแรก iTIC Wiki), wiki/datasets/incidents-2026/*.md (overview, schema, hotspots, queries, types/, provinces/, months/)
             wiki/sources.md, wiki/log.md, README.md, llms.txt, AGENTS.md, ui/data.js
             (หน้า wiki/about/, wiki/knowledge/, wiki/topics/, wiki/datasets/index.md, wiki/datasets/accidents-api/, wiki/notes/ เขียนมือ ไม่ถูกเขียนทับ)
 
@@ -38,6 +38,9 @@ WIKI = ROOT / "wiki"
 DATASET_SLUG = "incidents-2026"
 DATASET_DIR = WIKI / "datasets" / DATASET_SLUG
 TODAY = date.today().isoformat()
+REVIEWER = "ทีม iTIC Wiki"
+ISSUES_URL = "https://github.com/pprathom/iTICwiki/issues/new"
+LIMITATIONS_LINK = "ข้อจำกัดและคุณภาพข้อมูลฉบับเต็มดูที่ [ภาพรวมชุดข้อมูล]({href}) — ตัวเลขคือจำนวนรายงานหลัง dedupe ไม่ใช่จำนวนเหตุการณ์จริง และ `stop` ส่วนใหญ่เป็นค่าเริ่มต้น 60 นาที"
 
 # --------------------------------------------------------------------------
 # Metadata: incident types (รหัสอ้างอิงจากรูปแบบหัวเรื่องในข้อมูล)
@@ -261,6 +264,7 @@ def snippet(text, limit=180) -> str:
 
 
 def frontmatter(**kw) -> str:
+    kw.setdefault("reviewer", REVIEWER)
     lines = ["---"]
     for k, v in kw.items():
         if isinstance(v, bool):
@@ -277,6 +281,11 @@ def frontmatter(**kw) -> str:
 def write_text(path: Path, text: str) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(text.replace("\r\n", "\n"), encoding="utf-8", newline="\n")
+
+
+def review_footer() -> str:
+    return (f"\n> ผู้ตรวจทาน: {REVIEWER} · พบข้อมูลผิดหรือลิงก์เสีย? "
+            f"[แจ้งแก้ไขที่ GitHub Issues]({ISSUES_URL})\n")
 
 
 def month_label(ym: str) -> str:
@@ -769,14 +778,14 @@ def write_type_pages(df: pd.DataFrame, stats: dict) -> None:
                      [[d, fmt(int(g["weekday_th"].value_counts().get(d, 0))),
                        pct(int(g["weekday_th"].value_counts().get(d, 0)), n)] for d in WEEKDAY_TH]),
         ]
-        caution = [meta["caution"],
-                   "`stop` ของข้อมูลส่วนใหญ่ เป็น `start` + 60 นาที ซึ่งโปรแกรมกรอกข้อมูลตั้งให้เมื่อยังไม่ทราบเวลาสิ้นสุด จึงควรใช้ `start` ในการวิเคราะห์เวลา และไม่ตีความ `duration_min` เป็นระยะเวลาจริง"]
+        caution = [meta["caution"]]
         if code == 6:
             fp = stats["quality"]["flood_passability"]
-            caution.insert(1, "สถานะการผ่านได้ในหัวเรื่อง/คำอธิบาย: ผ่านได้ " + fmt(fp.get("ผ่านได้", 0)) + " รายการ, ผ่านไม่ได้ " +
+            caution.append("สถานะการผ่านได้ในหัวเรื่อง/คำอธิบาย: ผ่านได้ " + fmt(fp.get("ผ่านได้", 0)) + " รายการ, ผ่านไม่ได้ " +
                            fmt(fp.get("ผ่านไม่ได้", 0)) + " รายการ, ไม่ระบุ " + fmt(fp.get("ไม่ระบุ", 0)) + " รายการ (ใช้คอลัมน์ `passability` ได้)")
         parts.append("\n## ข้อควรระวัง\n")
         parts.extend(f"- {c}\n" for c in caution)
+        parts.append("\n" + LIMITATIONS_LINK.format(href="../overview.md") + "\n")
         parts.append("\n## วิธีดึงข้อมูล\n")
         parts.append("รันจากโฟลเดอร์รากของโปรเจกต์ (ดู [คู่มือ query](../queries.md)):\n")
         parts.append("```sql\n-- เหตุการณ์ประเภทนี้ล่าสุด 20 รายการ\nSELECT eid, start, province_th, title, hotspot, latitude, longitude\nFROM read_parquet('derived/incidents_clean.parquet')\n"
@@ -858,9 +867,10 @@ def write_province_pages(df: pd.DataFrame, stats: dict) -> None:
             md_table(["อันดับ", "สถานที่/เส้นทาง", "จำนวน", "สัดส่วนในพื้นที่นี้"],
                      [[i + 1, name, fmt(int(cnt)), pct(int(cnt), n)] for i, (name, cnt) in enumerate(top_hot.head(10).items())]) if len(top_hot) else "_ไม่มีข้อมูลสถานที่_",
         ]
-        parts.append("\n## ข้อควรระวัง\n- `stop` ส่วนใหญ่เป็น `start` + 60 นาที (ค่า default เมื่อไม่ทราบเวลาสิ้นสุด)\n"
+        parts.append("\n## ข้อควรระวัง\n"
                      + ("- จังหวัดนี้เป็นกลุ่มที่จับคู่พิกัดกับขอบเขตจังหวัดไม่ได้และไม่พบชื่อจังหวัดในข้อความ จึงอาจกระจายอยู่หลายพื้นที่\n" if en == UNKNOWN_EN else "")
-                     + "- การจับคู่จังหวัดใช้พิกัด (spatial join) กับขอบเขตจังหวัดแบบ simplified; จุดชายฝั่ง/ชายแดนอาจคลาดเคลื่อนเล็กน้อย\n")
+                     + "- การจับคู่จังหวัดใช้พิกัด (spatial join) กับขอบเขตจังหวัดแบบ simplified; จุดชายฝั่ง/ชายแดนอาจคลาดเคลื่อนเล็กน้อย\n\n"
+                     + LIMITATIONS_LINK.format(href="../overview.md") + "\n")
         parts.append("\n## วิธีดึงข้อมูล\n")
         if en == UNKNOWN_EN:
             cond = "province_en = 'Unknown'"
@@ -955,8 +965,8 @@ def write_month_pages(df: pd.DataFrame, stats: dict) -> None:
                      [[d, fmt(int(c)), type_link(int(g.loc[g["start_date"] == d, "type"].value_counts().index[0]), prefix='../')]
                       for d, c in day_counts.sort_values(ascending=False).head(5).items()]),
         ]
-        parts.append("\n## ข้อควรระวัง\n- `stop` ส่วนใหญ่เป็น `start` + 60 นาที (ค่า default เมื่อไม่ทราบเวลาสิ้นสุด)\n"
-                     "- จำนวนรายการในแต่ละวันสะท้อนทั้งเหตุการณ์ใหม่และรายงานอัปเดต ('คืบหน้า') จึงไม่ใช่จำนวนเหตุการณ์ไม่ซ้ำกันเชิงกายภาพ\n")
+        parts.append("\n## ข้อควรระวัง\n"
+                     + LIMITATIONS_LINK.format(href="../overview.md") + "\n")
         parts.append("\n## วิธีดึงข้อมูล\n")
         parts.append("```sql\nSELECT eid, start, type_th, province_th, title, hotspot\nFROM read_parquet('derived/incidents_clean.parquet')\n"
                      f"WHERE month = '{ym}'\nORDER BY start\nLIMIT 50;\n```\n")
@@ -997,7 +1007,7 @@ def write_hotspots_page(stats: dict) -> None:
         "และปรับให้เป็นมาตรฐาน (ตัดทิศทาง ขาเข้า/ขาออก, ตัดวงเล็บชื่อถนนอื่น, ยุบเลขทางหลวง)\n",
         f"- คำนวณจาก {fmt(total)} รายงานหลัง dedupe; รายการที่ไม่มีชื่อสถานที่ในหัวเรื่อง ({fmt(stats['quality']['hotspot_empty_records'])} รายการ) ไม่ถูกนับ\n"
         "- เป็นการนับ *จำนวนรายการที่รายงาน* ไม่ใช่จำนวนเหตุการณ์ไม่ซ้ำกันทางกายภาพ และสะท้อนความครอบคลุมของผู้รายงาน\n"
-        "- ดูค่าดิบทั้งหมดได้ใน `derived/stats.json` (คีย์ `top_hotspots`, 100 อันดับ) หรือคอลัมน์ `hotspot` ใน `derived/incidents_clean.parquet`\n",
+        "- " + LIMITATIONS_LINK.format(href="overview.md") + "\n",
         md_table(["อันดับ", "สถานที่/เส้นทาง", "ลักษณะ", "จำนวน", "สัดส่วน", "ประเภทเด่น", "จังหวัด"], rows),
         "\n- [ภาพรวมชุดข้อมูล](overview.md)\n- [ประเภทเหตุการณ์ทั้งหมด](types/index.md)\n- [จังหวัดทั้งหมด](provinces/index.md)\n- [ชุดข้อมูลรายงานเหตุการณ์ 2569](index.md)\n- [หน้าแรกของวิกิ](../../index.md)\n",
     ]
@@ -1032,7 +1042,7 @@ def write_overview(df: pd.DataFrame, stats: dict) -> None:
         "## ข้อมูลชุดนี้คืออะไร\n",
         "เป็นบันทึกรายงานเหตุการณ์ด้านการจราจรและเหตุการณ์ที่เกี่ยวข้อง (อุบัติเหตุ รถเสีย น้ำท่วม ฝนตก เพลิงไหม้ งานก่อสร้าง ประกาศ ฯลฯ) "
         "จากระบบ iTIC โดยรายงานมาจากหลายช่องทาง (เจ้าหน้าที่ หน่วยงาน อาสาสมัคร และประชาชน) แต่ละแถวคือรายงานหนึ่งครั้ง/หนึ่งการอัปเดต "
-        "ไม่ใช่หนึ่งเหตุการณ์เชิงกายภาพเสมอไป รายละเอียดฟิลด์และข้อจำกัดดูที่ [schema.md](schema.md)\n",
+        "ไม่ใช่หนึ่งเหตุการณ์เชิงกายภาพเสมอไป รายละเอียดฟิลด์ดูที่ [Schema / นิยามข้อมูล](schema.md) และข้อจำกัดดูที่หัวข้อ \"คุณภาพข้อมูลและข้อควรระวัง\" ด้านล่าง\n",
         "## ตัวเลขสำคัญ\n",
         md_table(["ตัวชี้วัด", "ค่า"], [
             ["รายงานดิบในไฟล์ CSV", fmt(meta["raw_rows"]) + " แถว"],
@@ -1058,7 +1068,7 @@ def write_overview(df: pd.DataFrame, stats: dict) -> None:
         "\n## การกระจายตามภูมิภาคและจังหวัด\n",
         md_table(["ภูมิภาค", "จำนวน", "สัดส่วน"],
                  [[r, fmt(region_counts.get(r, 0)), pct(region_counts.get(r, 0), total)] for r in REGION_ORDER if r in region_counts]),
-        "\n**15 จังหวัดที่พบบ่อยที่สุด** (ดูทั้งหมดที่ [provinces/index.md](provinces/index.md))\n",
+        "\n**15 จังหวัดที่พบบ่อยที่สุด** (ดูทั้งหมดที่ [จังหวัดทั้งหมด](provinces/index.md))\n",
         md_table(["อันดับ", "จังหวัด", "ภูมิภาค", "จำนวน", "สัดส่วน", "ประเภทเด่น"],
                  [[i + 1, province_link(p["en"]), p["region"], fmt(p["records"]), pct(p["records"], total),
                    type_link(p["top_type_code"]) if p["top_type_code"] else "—"] for i, p in enumerate(top_prov)]),
@@ -1067,7 +1077,7 @@ def write_overview(df: pd.DataFrame, stats: dict) -> None:
                  [[month_link(m["month"], label=month_label(m["month"])), fmt(m["records"]), pct(m["records"], total),
                    type_link(m["top_type_code"]), province_link(m["top_province"]) if m["top_province"] != UNKNOWN_EN else "—"] for m in stats["by_month"]]),
         f"\nเดือนที่มีรายงานมากที่สุดคือ {month_link(peak_month['month'])} และน้อยที่สุดคือ {month_link(low_month['month'])} "
-        f"(รายละเอียดรายเดือนดูที่ [months/index.md](months/index.md))\n",
+        f"(รายละเอียดรายเดือนดูที่ [แนวโน้มรายเดือน](months/index.md))\n",
         "\n## รูปแบบเวลา\n",
         "**ชั่วโมงเริ่มเหตุการณ์ที่พบบ่อย 5 อันดับแรก**\n",
         md_table(["อันดับ", "ชั่วโมง", "จำนวน", "สัดส่วน"],
@@ -1078,7 +1088,7 @@ def write_overview(df: pd.DataFrame, stats: dict) -> None:
         md_table(["อันดับ", "สถานที่/เส้นทาง", "จำนวน", "สัดส่วน", "ประเภทเด่น", "จังหวัดเด่น"],
                  [[i + 1, h["hotspot"], fmt(h["records"]), pct(h["records"], total),
                    type_link(h["top_type_code"]), province_link(h["top_province"])] for i, h in enumerate(stats["top_hotspots"][:15])]),
-        "\nดู 60 อันดับแรกได้ที่ [hotspots.md](hotspots.md) (หมายเหตุ: นับจากคำในหัวเรื่อง ไม่ใช่จำนวนเหตุการณ์ไม่ซ้ำเชิงกายภาพ)\n",
+        "\nดู 60 อันดับแรกได้ที่ [สถานที่/เส้นทางที่พบบ่อย](hotspots.md) (หมายเหตุ: นับจากคำในหัวเรื่อง ไม่ใช่จำนวนเหตุการณ์ไม่ซ้ำเชิงกายภาพ)\n",
         "\n## วันที่พบเหตุการณ์มากที่สุด (10 อันดับ)\n",
         md_table(["อันดับ", "วันที่", "จำนวน", "ประเภทเด่น"],
                  [[i + 1, d["date"], fmt(d["records"]),
@@ -1101,13 +1111,12 @@ def write_overview(df: pd.DataFrame, stats: dict) -> None:
         "- **ช่วงเวลา:** ข้อมูลเริ่ม 2026-01-01 ถึง 2026-11-30 (ยังไม่ครบปี 2026)\n"
         "- **รหัสประเภท:** ชื่อในวิกิอนุมานจากหัวเรื่อง รหัสทางการอยู่ในตารางท้ายหน้า schema\n",
         "\n## วิธีเริ่มใช้งาน\n",
-        "- อยากรู้ความหมายของแต่ละคอลัมน์/รหัสประเภท → [schema.md](schema.md)\n"
-        "- อยากดึงข้อมูลเอง (SQL/Python) → [queries.md](queries.md) และ `derived/incidents_clean.parquet`\n"
-        "- อยากได้สรุปรายประเภท/จังหวัด/เดือน → [types/index.md](types/index.md), [provinces/index.md](provinces/index.md), [months/index.md](months/index.md)\n"
-        "- อยากรู้ที่มาของข้อมูลและเวอร์ชัน build → [sources.md](../../sources.md), [log.md](../../log.md)\n"
-        "- อยากดูชุดข้อมูลอื่น/ภาพรวมวิกิ → [datasets/index.md](../index.md), [หน้าแรกของวิกิ](../../index.md)\n",
+        "- อยากรู้ความหมายของแต่ละคอลัมน์/รหัสประเภท → [Schema / นิยามข้อมูล](schema.md)\n"
+        "- อยากดึงข้อมูลเอง (SQL/Python) → [คู่มือ Query](queries.md)\n"
+        "- อยากได้สรุปรายประเภท/จังหวัด/เดือน → [ประเภทเหตุการณ์ทั้งหมด](types/index.md), [จังหวัดทั้งหมด](provinces/index.md), [แนวโน้มรายเดือน](months/index.md)\n"
+        "- อยากดูชุดข้อมูลอื่น/ภาพรวมวิกิ → [ชุดข้อมูลและผลวิเคราะห์](../index.md), [หน้าแรกของวิกิ](../../index.md)\n",
         "## หน้าอื่นที่เกี่ยวข้อง\n",
-        "- [ชุดข้อมูลรายงานเหตุการณ์ 2569](index.md) — สารบัญชุดข้อมูล\n- [hotspots.md](hotspots.md) — สถานที่/เส้นทางที่พบบ่อย 60 อันดับ\n- [ชุดข้อมูลทั้งหมด](../index.md) | [หน้าแรกของวิกิ](../../index.md)\n",
+        "- [ชุดข้อมูลรายงานเหตุการณ์ 2569](index.md) — สารบัญชุดข้อมูล\n- [สถานที่/เส้นทางที่พบบ่อย](hotspots.md) — 60 อันดับ\n- [ชุดข้อมูลทั้งหมด](../index.md) | [หน้าแรกของวิกิ](../../index.md)\n",
     ]
     write_text(DATASET_DIR / "overview.md", "\n".join(parts))
 
@@ -1167,12 +1176,8 @@ def write_schema_page(stats: dict) -> None:
         "5. จับคู่จังหวัดจากพิกัดด้วย GeoJSON (`scripts/data/thailand_provinces.geojson`, ที่มา apisit/thailand.json)\n"
         "6. สร้าง `month`, `hour`, `weekday_th`, `title_place`, `hotspot`\n",
         "\n## 5) ข้อจำกัดสำคัญ\n",
-        "- `stop` ส่วนใหญ่เป็นค่าเริ่มต้น 60 นาที — **ห้ามตีความเป็นระยะเวลาที่เหตุผลจริง**\n"
-        "- `eid` ซ้ำได้หลายแถวในข้อมูลดิบ (ส่วนใหญ่แถวซ้ำกันเป๊ะ) — หลัง dedupe แล้ว 1 แถว = 1 eid\n"
-        "- รายงาน 'คืบหน้า' เป็นคนละ eid กับเหตุการณ์แรก — การนับจำนวนรายการจึงมากกว่าจำนวนเหตุการณ์จริง\n"
-        "- ข้อมูลครอบคลุม 2026-01-01 ถึง 2026-11-30 เท่านั้น\n"
-        "- ประเภทและ hotspot เป็นการจัดหมวดจากข้อความอัตโนมัติ อาจมีคลาดเคลื่อน\n"
-        "\n- [กลับไปภาพรวม](overview.md) | [คู่มือ query](queries.md) | [ชุดข้อมูลรายงานเหตุการณ์ 2569](index.md) | [หน้าแรกของวิกิ](../../index.md)\n",
+        "- " + LIMITATIONS_LINK.format(href="overview.md") + "\n"
+        "\n- [กลับไปภาพรวมชุดข้อมูล](overview.md) | [คู่มือ Query](queries.md) | [ชุดข้อมูลรายงานเหตุการณ์ 2569](index.md) | [หน้าแรกของวิกิ](../../index.md)\n",
     ]
     codes = pd.read_csv(ROOT / "scripts" / "data" / "event_code.csv", dtype=str)
     text.append("\n## รหัสเหตุการณ์ทางการ\n\nที่มา: [event_code.csv](https://traffic.longdo.com/feed/doc/event_code.csv)\n\n"
@@ -1186,6 +1191,7 @@ page_type: query_cookbook
 pillar: "datasets"
 generated: true
 updated: {TODAY}
+reviewer: "{REVIEWER}"
 ---
 
 # คู่มือการ query ข้อมูล (Query cookbook)
@@ -1284,17 +1290,15 @@ print(len(sub), sub["hotspot"].value_counts().head(10))
 
 ## ไฟล์ที่ใช้ได้
 
-- `derived/incidents_clean.parquet` — ตารางหลักหนึ่งแถวต่อ `eid` (ดูฟิลด์ใน [schema.md](schema.md))
+- `derived/incidents_clean.parquet` — ตารางหลักหนึ่งแถวต่อ `eid` (ดูฟิลด์ใน [Schema / นิยามข้อมูล](schema.md))
 - `derived/stats.json` — ค่าสรุปทั้งหมดที่ใช้สร้างวิกิ (`by_type`, `by_province`, `by_month`, `by_hour`, `top_hotspots`, `top_days`, `quality` ฯลฯ)
 - `derived/incidents_clean.csv.gz` — สำเนา CSV แบบ gzip สำหรับเครื่องมือที่ไม่รองรับ Parquet
 
 ## ข้อควรระวังเวลาตีความผลลัพธ์
 
-- นับ `count(*)` = จำนวนรายงาน ไม่ใช่จำนวนเหตุการณ์ไม่ซ้ำทางกายภาพ (มีรายงาน 'คืบหน้า' และหลายรายงานต่อเหตุ)
-- อย่าใช้ `duration_min` เป็นระยะเวลาจริง เพราะ {pct(stats['quality']['default_stop_records'], stats['meta']['records'])} ของแถวเป็นค่าเริ่มต้น 60 นาที
-- ข้อมูลครอบคลุมเฉพาะปี 2026 ถึงเดือนพฤศจิกายน และพื้นที่/ประเภทขึ้นกับผู้รายงานแต่ละกลุ่ม
+{LIMITATIONS_LINK.format(href='overview.md')}
 
-- [กลับไปภาพรวม](overview.md) | [schema](schema.md) | [ชุดข้อมูลรายงานเหตุการณ์ 2569](index.md) | [หน้าแรกของวิกิ](../../index.md)
+- [กลับไปภาพรวมชุดข้อมูล](overview.md) | [Schema / นิยามข้อมูล](schema.md) | [ชุดข้อมูลรายงานเหตุการณ์ 2569](index.md) | [หน้าแรกของวิกิ](../../index.md)
 """
     write_text(DATASET_DIR / "queries.md", text)
 
@@ -1340,68 +1344,48 @@ def write_sources_page(stats: dict, input_path: Path) -> None:
 
 
 def write_index(stats: dict) -> None:
-    """iTIC Wiki hub — 4 pillars (about / knowledge / topics / datasets)."""
+    """iTIC Wiki hub — เริ่มจากคำถามที่ผู้อ่านอยากรู้."""
     meta = stats["meta"]
     total = meta["records"]
-    top_types = sorted(stats["by_type"], key=lambda t: -t["records"])
     dataset_href = f"datasets/{DATASET_SLUG}"
     text = [
         frontmatter(page_type="index", pillar="hub", generated=True, updated=TODAY, records=total),
         "# iTIC Wiki — วิกิข้อมูลการเดินทาง ความปลอดภัยทางถนน และโครงการ iTIC\n",
-        "> **สรุปสั้น:** iTIC Wiki เป็นคลังความรู้สำหรับมนุษย์และ LLM ครอบคลุมเรื่องข้อมูลการเดินทาง ความปลอดภัยทางถนน "
-        "เครื่องมือ/มาตรฐาน และโครงการของมูลนิธิศูนย์ข้อมูลจราจรอัจฉริยะไทย (iTIC) — ไม่ได้จำกัดอยู่เพียงชุดข้อมูลเหตุการณ์\n",
-        "## โครงสร้างวิกิ (4 เสาหลัก)\n",
-        "| เสา | เริ่มที่ | มีอะไร |\n| --- | --- | --- |\n"
-        "| เกี่ยวกับ iTIC | [about/index.md](about/index.md) | มูลนิธิ iTIC · วิธีใช้วิกิ · คำศัพท์ |\n"
-        "| องค์ความรู้ | [knowledge/index.md](knowledge/index.md) | DRRS · ThaiRAP/iRAP · Digital Twin & SUMO · API · RAIS · แหล่งข้อมูล |\n"
-        "| หน้าเรื่อง | [topics/index.md](topics/index.md) | การนำไปใช้ โครงการ และกรณีศึกษา |\n"
-        "| ชุดข้อมูล | [datasets/index.md](datasets/index.md) | ชุดข้อมูลและผลวิเคราะห์ (รายงานเหตุการณ์ 2569, Accidents API) |\n",
-        "## ชุดข้อมูลรายงานเหตุการณ์จราจร 2569 (Incident reports dataset)\n",
-        f"ชุดข้อมูลที่สร้างหน้าอัตโนมัติจาก `data/incidents/event2026.csv`: **{fmt(total)}** รายงานไม่ซ้ำ (`eid`) "
-        f"จาก {fmt(meta['raw_rows'])} แถวดิบ ครอบคลุม {meta['first_start'][:10]} ถึง {meta['last_start'][:10]} "
-        f"({meta['n_days']} วัน), {meta['n_types']} ประเภท, {meta['n_provinces']} จังหวัด, {meta['n_contributors']} ผู้รายงาน\n",
+        "> **สรุปสั้น:** คลังความรู้สำหรับมนุษย์และ LLM ของมูลนิธิศูนย์ข้อมูลจราจรอัจฉริยะไทย (iTIC) "
+        "ครอบคลุมข้อมูลการเดินทาง ความปลอดภัยทางถนน เครื่องมือ/มาตรฐาน และกรณีศึกษา\n",
+        "## เริ่มจากคำถาม\n",
+        "| คำถาม | ดูที่ |\n| --- | --- |\n"
+        "| ถนนไหนเสี่ยง? ดูอะไรบ้าง | [สถานที่/เส้นทางที่พบบ่อย](datasets/incidents-2026/hotspots.md) · [DRRS — ทฤษฎีและวิธีใช้](knowledge/drrs.md) · [ThaiRAP — Star Rating และผลประเมินของกรมทางหลวง](knowledge/thairap.md) |\n"
+        "| กทม. แก้จุดเสี่ยงอย่างไร | [การแก้จุดเสี่ยงของกรุงเทพมหานคร](topics/bma-blackspots.md) |\n"
+        "| ทางหลวงหมายเลข 4 กม. 151+500 เสี่ยงตรงไหน | [กรณีศึกษา ทล.4 กม. 151+500](topics/highway-4-km151.md) |\n"
+        "| น้ำท่วม ก.ย.–ต.ค. 2569 เกิดอะไรขึ้น | [กรณีศึกษาน้ำท่วม ก.ย.–ต.ค. 2569](topics/flood-sep-oct-2026.md) · [น้ำท่วม (Flooding)](datasets/incidents-2026/types/flooding.md) |\n"
+        "| DRRS คืออะไร ใช้อย่างไร | [DRRS — ทฤษฎีและวิธีใช้](knowledge/drrs.md) |\n"
+        "| ThaiRAP, SUMO, Accidents API, RAIS คืออะไร | [เครื่องมือและมาตรฐาน](knowledge/index.md) |\n"
+        "| ตัวเลขรายงานเหตุการณ์จราจร 2569 | [ชุดข้อมูลรายงานเหตุการณ์ 2569](datasets/incidents-2026/index.md) · [ภาพรวมชุดข้อมูล](datasets/incidents-2026/overview.md) |\n"
+        "| iTIC คืออะไร วิกินี้ใช้อย่างไร | [เกี่ยวกับ iTIC Wiki](about/index.md) · [วิธีใช้วิกิและการถามคำถาม](about/guide.md) |\n",
+        "## หมวดในวิกิ\n",
+        "- [เกี่ยวกับ iTIC Wiki](about/index.md) — มูลนิธิ iTIC · วิธีใช้วิกิ · คำศัพท์\n"
+        "- [เครื่องมือและมาตรฐาน](knowledge/index.md) — DRRS · ThaiRAP/iRAP · Digital Twin & SUMO · API · RAIS · แหล่งข้อมูล\n"
+        "- [กรณีศึกษา](topics/index.md) — การนำไปใช้ โครงการ และกรณีศึกษา\n"
+        "- [ชุดข้อมูลและผลวิเคราะห์](datasets/index.md) — ชุดข้อมูลรายงานเหตุการณ์ 2569 และ Accidents API\n",
+        "## ชุดข้อมูลรายงานเหตุการณ์จราจร 2569\n",
+        f"มี **{fmt(total)}** รายงาน (หลัง dedupe ด้วย `eid`) ครอบคลุม {meta['first_start'][:10]} ถึง {meta['last_start'][:10]} "
+        f"({meta['n_days']} วัน) · {meta['n_types']} ประเภท · {meta['n_provinces']} จังหวัด · {meta['n_contributors']} ผู้รายงาน\n",
         "| หน้า | เนื้อหา |\n| --- | --- |\n"
-        f"| [index.md]({dataset_href}/index.md) | หน้าหลักของชุดข้อมูล — สรุปตัวเลขและสารบัญประเภท/จังหวัด/เดือน |\n"
-        f"| [overview.md]({dataset_href}/overview.md) | ภาพรวม ตัวเลขสำคัญ แนวโน้ม ภูมิภาค ผู้รายงาน คุณภาพข้อมูล และข้อควรระวัง |\n"
-        f"| [schema.md]({dataset_href}/schema.md) | นิยามทุกคอลัมน์ รหัสประเภท กฎทำความสะอาด ข้อจำกัด |\n"
-        f"| [hotspots.md]({dataset_href}/hotspots.md) | 60 สถานที่/เส้นทางที่ถูกรายงานบ่อยที่สุด |\n"
-        f"| [queries.md]({dataset_href}/queries.md) | ตัวอย่าง DuckDB SQL และ pandas สำหรับดึงข้อมูลเอง |\n",
-        "### ประเภทเหตุการณ์ที่พบบ่อย (5 อันดับแรก)\n",
-        md_table(["รหัส", "ประเภท", "จำนวน", "สัดส่วน"],
-                 [[t["code"], type_link(t["code"], prefix=dataset_href + "/", label=f"{t['th']} ({t['en']})"),
-                   fmt(t["records"]), pct(t["records"], total)] for t in top_types[:5]]),
-        f"\n→ ดูทั้งหมดที่ [ประเภทเหตุการณ์]({dataset_href}/types/index.md) · "
-        f"[จังหวัด]({dataset_href}/provinces/index.md) · [เดือน]({dataset_href}/months/index.md)\n",
+        f"| [ชุดข้อมูลรายงานเหตุการณ์ 2569]({dataset_href}/index.md) | หน้าหลักของชุดข้อมูล — สรุปตัวเลขและสารบัญประเภท/จังหวัด/เดือน |\n"
+        f"| [ภาพรวมชุดข้อมูล]({dataset_href}/overview.md) | ภาพรวม ตัวเลขสำคัญ แนวโน้ม ภูมิภาค ผู้รายงาน และข้อจำกัด |\n"
+        f"| [Schema / นิยามข้อมูล]({dataset_href}/schema.md) | นิยามทุกคอลัมน์ รหัสประเภท กฎทำความสะอาด |\n"
+        f"| [สถานที่/เส้นทางที่พบบ่อย]({dataset_href}/hotspots.md) | 60 สถานที่/เส้นทางที่ถูกรายงานบ่อยที่สุด |\n"
+        f"| [คู่มือ Query]({dataset_href}/queries.md) | ตัวอย่าง DuckDB SQL และ pandas สำหรับดึงข้อมูลเอง |\n",
+        "\n" + LIMITATIONS_LINK.format(href=f"{dataset_href}/overview.md") + "\n",
         "## ชุดข้อมูลอื่น\n",
         "- [จุดเสี่ยงจาก Accidents API](datasets/accidents-api/blackspots.md) — ผลวิเคราะห์แยกจากชุดรายงานเหตุการณ์ (ห้ามนำตัวเลขมาบวกกัน)\n",
-        "## แหล่งข้อมูลและประวัติการสร้าง\n",
-        "- [sources.md](sources.md) — ไฟล์ต้นทาง SHA-256 และไฟล์ derived\n"
-        "- [log.md](log.md) — บันทึกการ build/แก้ไขวิกิ\n",
-        "## ข้อจำกัดสำคัญของชุดข้อมูลรายงานเหตุการณ์\n",
-        "- ตัวเลขทุกรายการ = **จำนวนรายงาน (records)** หลัง dedupe ด้วย `eid` ไม่ใช่จำนวนเหตุการณ์ไม่ซ้ำเชิงกายภาพ\n"
-        f"- `stop` ส่วนใหญ่เป็นค่าเริ่มต้น 60 นาที ({fmt(stats['quality']['default_stop_records'])} รายการ, {pct(stats['quality']['default_stop_records'], total)}) — ห้ามใช้ `duration_min` เป็นระยะเวลาจริง\n"
-        f"- ครอบคลุม {meta['first_start'][:10]} ถึง {meta['last_start'][:10]} (ยังไม่ครบปี) และมีอคติจากผู้รายงาน (RVP, DOH Admin ฯลฯ)\n",
-        "## แผนผังโฟลเดอร์\n",
-        "```text\n"
-        "data/incidents/event2026.csv        # raw (symlink, ห้ามแก้)\n"
-        "scripts/build_wiki.py               # ETL + generator หน้าชุดข้อมูล + ui/data.js\n"
-        "derived/                            # parquet, csv.gz, stats.json, README.md\n"
-        "wiki/index.md                       # หน้าแรก (iTIC Hub)\n"
-        "wiki/about/                         # เกี่ยวกับ iTIC, วิธีใช้, คำศัพท์ (เขียนมือ)\n"
-        "wiki/knowledge/                     # องค์ความรู้/เครื่องมือ (เขียนมือ)\n"
-        "wiki/topics/                        # หน้าเรื่อง/โครงการ (เขียนมือ)\n"
-        "wiki/datasets/                      # ชุดข้อมูล\n"
-        "  incidents-2026/                   # generated: overview, schema, hotspots, queries, types/, provinces/, months/\n"
-        "  accidents-api/                    # ผลวิเคราะห์ Accidents API (เขียนมือ)\n"
-        "wiki/sources.md, wiki/log.md\n"
-        "wiki/notes/                         # บันทึกที่มนุษย์/AI เขียนเอง\n"
-        "```\n",
     ]
     write_text(WIKI / "index.md", "\n".join(text))
 
 
 def write_dataset_index(stats: dict) -> None:
-    """หน้าหลักของชุดข้อมูลรายงานเหตุการณ์ 2569 (เดิมคือ wiki/index.md)."""
+    """หน้าหลักของชุดข้อมูลรายงานเหตุการณ์ 2569."""
     meta = stats["meta"]
     total = meta["records"]
     top_types = sorted(stats["by_type"], key=lambda t: -t["records"])
@@ -1409,40 +1393,32 @@ def write_dataset_index(stats: dict) -> None:
         frontmatter(page_type="dataset_index", pillar="datasets", generated=True, updated=TODAY,
                     dataset=DATASET_SLUG, records=total),
         "# ชุดข้อมูลรายงานเหตุการณ์จราจร iTIC ปี 2569 (Incident reports 2026)\n",
-        "> **สรุปสั้น:** ชุดข้อมูลรายงานเหตุการณ์จราจร iTIC ปี 2026 (ม.ค.–พ.ย.) "
-        f"จาก `data/incidents/event2026.csv` — {fmt(meta['raw_rows'])} แถวดิบ → **{fmt(total)}** รายงานไม่ซ้ำ, "
-        f"{meta['n_types']} ประเภท, {meta['n_provinces']} จังหวัด, {meta['n_contributors']} ผู้รายงาน "
-        "— ตัวเลข = จำนวนรายงานหลัง dedupe ไม่ใช่จำนวนเหตุการณ์เชิงกายภาพ และ `stop` ส่วนใหญ่เป็นค่าเริ่มต้น 60 นาที\n",
+        "> **สรุปสั้น:** ชุดข้อมูลรายงานเหตุการณ์จราจร iTIC ปี 2569 (ม.ค.–พ.ย.) "
+        f"— {fmt(meta['raw_rows'])} แถวดิบ → **{fmt(total)}** รายงานไม่ซ้ำ, "
+        f"{meta['n_types']} ประเภท, {meta['n_provinces']} จังหวัด, {meta['n_contributors']} ผู้รายงาน\n",
         "## เริ่มอ่านตรงนี้\n",
         "| หน้า | เนื้อหา |\n| --- | --- |\n"
-        "| [overview.md](overview.md) | ภาพรวม ตัวเลขสำคัญ แนวโน้ม ภูมิภาค ผู้รายงาน คุณภาพข้อมูล และข้อควรระวัง |\n"
-        "| [schema.md](schema.md) | นิยามทุกคอลัมน์ รหัสประเภท กฎทำความสะอาด ข้อจำกัด |\n"
-        "| [hotspots.md](hotspots.md) | 60 สถานที่/เส้นทางที่ถูกรายงานบ่อยที่สุด |\n"
-        "| [queries.md](queries.md) | ตัวอย่าง DuckDB SQL และ pandas สำหรับดึงข้อมูลเอง |\n",
+        "| [ภาพรวมชุดข้อมูล](overview.md) | ภาพรวม ตัวเลขสำคัญ แนวโน้ม ภูมิภาค ผู้รายงาน และข้อจำกัด |\n"
+        "| [Schema / นิยามข้อมูล](schema.md) | นิยามทุกคอลัมน์ รหัสประเภท กฎทำความสะอาด |\n"
+        "| [สถานที่/เส้นทางที่พบบ่อย](hotspots.md) | 60 สถานที่/เส้นทางที่ถูกรายงานบ่อยที่สุด |\n"
+        "| [คู่มือ Query](queries.md) | ตัวอย่าง DuckDB SQL และ pandas สำหรับดึงข้อมูลเอง |\n",
+        "\n" + LIMITATIONS_LINK.format(href="overview.md") + "\n",
         "## ประเภทเหตุการณ์ (Incident types)\n",
         md_table(["รหัส", "ประเภท", "จำนวน", "สัดส่วน"],
                  [[t["code"], type_link(t["code"], label=f"{t['th']} ({t['en']})"), fmt(t["records"]), pct(t["records"], total)] for t in top_types]),
         "\n→ [หน้าสรุปทุกประเภท](types/index.md)\n",
         "## จังหวัด (Provinces)\n",
-        f"มีหน้าแยกครบทั้ง {meta['n_provinces']} จังหวัด + กลุ่มไม่ทราบพื้นที่ — ดูตารางทั้งหมดที่ [provinces/index.md](provinces/index.md)\n",
+        f"มีหน้าแยกครบทั้ง {meta['n_provinces']} จังหวัด + กลุ่มไม่ทราบพื้นที่ — ดูตารางทั้งหมดที่ [จังหวัดทั้งหมด](provinces/index.md)\n",
         "10 จังหวัดแรก: " + ", ".join(
             province_link(p["en"], label=f"{p['th']} ({fmt(p['records'])})") for p in stats["by_province"][:10]
         ) + "\n",
         "\n## เดือน (Months)\n",
         " | ".join(month_link(m["month"]) for m in stats["by_month"]) + "\n",
         "\n→ [หน้าสรุปทุกเดือน](months/index.md)\n",
-        "\n## ข้อมูลเชิงเครื่อง (Machine-readable)\n",
-        "- `derived/incidents_clean.parquet` — ตารางหลัก ({n} แถว, 1 แถว/1 eid) พร้อมคอลัมน์คำนวณ\n"
-        "- `derived/incidents_clean.csv.gz` — สำเนา CSV แบบ gzip\n"
-        "- `derived/stats.json` — ค่าสรุปทั้งหมด (ใช้สร้างวิกิ)\n"
-        "- `scripts/build_wiki.py` — สคริปต์สร้างวิกิและ derived ทั้งหมด\n"
-        "- `ui/index.html` — UI อ่านวิกิ + กราฟความรู้แบบ Obsidian (เปิดได้ทันทีในเบราว์เซอร์)\n"
-        "- `llms.txt` — จุดเริ่มต้นสำหรับ LLM (llmstxt.org)\n"
-        "- `AGENTS.md` — กติกาการดูแลวิกิสำหรับ AI agent\n".format(n=fmt(total)),
         "\n## ชุดข้อมูลอื่น\n",
         "- [จุดเสี่ยงจาก Accidents API](../accidents-api/blackspots.md) — คนละชุดข้อมูลกับรายงานเหตุการณ์ ห้ามนำตัวเลขมาบวกกัน\n",
         "\n## หน้าอื่นที่เกี่ยวข้อง\n",
-        "- [ชุดข้อมูลทั้งหมด](../index.md)\n- [หน้าแรกของวิกิ](../../index.md)\n- [แหล่งข้อมูล (sources)](../../sources.md)\n- [บันทึกการ build (log)](../../log.md)\n",
+        "- [ชุดข้อมูลและผลวิเคราะห์ทั้งหมด](../index.md)\n- [หน้าแรกของวิกิ](../../index.md)\n",
     ]
     write_text(DATASET_DIR / "index.md", "\n".join(text))
 
@@ -1492,23 +1468,21 @@ def write_llms_txt(stats: dict) -> None:
     ds = f"wiki/datasets/{DATASET_SLUG}"
     text = f"""# iTIC Wiki
 
-> วิกิสำหรับ LLM/มนุษย์ ของมูลนิธิศูนย์ข้อมูลจราจรอัจฉริยะไทย (iTIC) ครอบคลุมข้อมูลการเดินทาง ความปลอดภัยทางถนน เครื่องมือ/มาตรฐาน และโครงการ. โครงสร้าง 4 เสาหลัก: เกี่ยวกับ iTIC, องค์ความรู้, หน้าเรื่อง, ชุดข้อมูล. ชุดข้อมูลรายงานเหตุการณ์ iTIC ปี 2026 (ม.ค.–พ.ย.) จาก data/incidents/event2026.csv: {meta['raw_rows']:,} แถวดิบ → {meta['records']:,} รายงานไม่ซ้ำ (eid), {meta['n_types']} ประเภท, {meta['n_provinces']} จังหวัด, {meta['n_contributors']} ผู้รายงาน; ข้อมูลเป็นรายงานเหตุการณ์ ไม่ใช่สถิติความถี่ที่สุ่มตัวอย่าง; stop ส่วนใหญ่เป็นค่าเริ่มต้น 60 นาที.
+> วิกิสำหรับ LLM/มนุษย์ ของมูลนิธิศูนย์ข้อมูลจราจรอัจฉริยะไทย (iTIC) ครอบคลุมข้อมูลการเดินทาง ความปลอดภัยทางถนน เครื่องมือ/มาตรฐาน และกรณีศึกษา. โครงสร้าง 4 เสาหลัก: เกี่ยวกับ iTIC, เครื่องมือและมาตรฐาน, กรณีศึกษา, ชุดข้อมูล. ชุดข้อมูลรายงานเหตุการณ์ iTIC ปี 2026 (ม.ค.–พ.ย.): {meta['raw_rows']:,} แถวดิบ → {meta['records']:,} รายงานไม่ซ้ำ (eid), {meta['n_types']} ประเภท, {meta['n_provinces']} จังหวัด, {meta['n_contributors']} ผู้รายงาน; ข้อมูลเป็นรายงานเหตุการณ์ ไม่ใช่สถิติความถี่ที่สุ่มตัวอย่าง; stop ส่วนใหญ่เป็นค่าเริ่มต้น 60 นาที. ข้อจำกัดฉบับเต็มอยู่ที่ {ds}/overview.md เท่านั้น.
 
 ## เริ่มต้น
 - [iTIC Wiki (index)](wiki/index.md): หน้าแรกและทางเข้า 4 เสาหลัก
 - [เกี่ยวกับ iTIC](wiki/about/index.md): มูลนิธิ วิธีใช้วิกิ คำศัพท์
-- [องค์ความรู้](wiki/knowledge/index.md): DRRS, ThaiRAP, Digital Twin & SUMO, API, RAIS, แหล่งข้อมูล
-- [หน้าเรื่อง](wiki/topics/index.md): โครงการและกรณีศึกษา
+- [เครื่องมือและมาตรฐาน](wiki/knowledge/index.md): DRRS, ThaiRAP, Digital Twin & SUMO, API, RAIS, แหล่งข้อมูล
+- [กรณีศึกษา](wiki/topics/index.md): โครงการและกรณีศึกษา (กทม., ทล.4 กม. 151+500, น้ำท่วม ก.ย.–ต.ค. 2569)
 - [ชุดข้อมูล](wiki/datasets/index.md): ชุดข้อมูลทั้งหมด (รายงานเหตุการณ์ 2569, Accidents API)
 
 ## ชุดข้อมูลรายงานเหตุการณ์ 2569 (Incident reports 2026)
 - [Dataset index]({ds}/index.md): สารบัญชุดข้อมูล
-- [Overview]({ds}/overview.md): ภาพรวม ตัวเลขสำคัญ แนวโน้ม คุณภาพข้อมูล ข้อควรระวัง
+- [Overview]({ds}/overview.md): ภาพรวม ตัวเลขสำคัญ แนวโน้ม คุณภาพข้อมูล และข้อจำกัดฉบับเต็ม
 - [Schema]({ds}/schema.md): ฟิลด์ทั้งหมด รหัสประเภท กฎทำความสะอาด
 - [Hotspots]({ds}/hotspots.md): สถานที่/เส้นทางที่ถูกรายงานบ่อยที่สุด
 - [Query cookbook]({ds}/queries.md): DuckDB SQL + pandas กับ derived/incidents_clean.parquet
-- [Sources](wiki/sources.md): ที่มา SHA-256 และไฟล์ derived
-- [Log](wiki/log.md): ประวัติการ build/แก้ไข
 
 ## Incident types
 {chr(10).join(f"- [{t['th']} ({t['en']})]({ds}/types/{t['slug']}.md): {t['records']:,} records" for t in sorted(stats['by_type'], key=lambda x: -x['records']))}
@@ -1540,10 +1514,10 @@ def write_agents_md(stats: dict) -> None:
 - `scripts/data/thailand_provinces.geojson` — ขอบเขตจังหวัด simplified (apisit/thailand.json)
 - `derived/` — parquet หลัก, csv.gz, stats.json, README.md (ไม่ commit)
 - `wiki/` — 4 เสาหลัก:
-  - `index.md` (generated) — iTIC Hub
+  - `index.md` (generated) — หน้าแรก iTIC Wiki
   - `about/` — iTIC คืออะไร, วิธีใช้ (`guide.md`), คำศัพท์ (`glossary.md`), องค์กร (`organization.md`) — เขียนมือ, `pillar: about`
-  - `knowledge/` — องค์ความรู้/เครื่องมือ: `drrs.md` (ทฤษฎี + implementation รวมหน้าเดียว), `thairap.md`, `digital-twin-sumo.md`, `data-sources.md`, `accidents-api.md`, `rais.md` — เขียนมือ, `pillar: knowledge`
-  - `topics/` — หน้าเรื่อง/โครงการ/กรณีศึกษา (เช่น `bma-blackspots.md`) — เขียนมือ, `pillar: topics`
+  - `knowledge/` — เครื่องมือและมาตรฐาน: `drrs.md` (ทฤษฎีและวิธีใช้), `thairap.md`, `digital-twin-sumo.md`, `data-sources.md`, `accidents-api.md`, `rais.md` — เขียนมือ, `pillar: knowledge`; แต่ละหน้ามีสรุป 3 บรรทัดก่อนรายละเอียด/สูตร
+  - `topics/` — กรณีศึกษา: `bma-blackspots.md`, `highway-4-km151.md`, `flood-sep-oct-2026.md` — เขียนมือ, `pillar: topics`
   - `datasets/` — `index.md` (เขียนมือ), `incidents-2026/` (generated: `index.md`, `overview.md`, `schema.md`, `hotspots.md`, `queries.md`, `types/`, `provinces/`, `months/`), `accidents-api/blackspots.md` (เขียนมือ) — `pillar: datasets`
   - `sources.md`, `log.md` (generated/append), `notes/` (เขียนมือ ไม่ถูกเขียนทับ)
 - `ui/` — static web UI: reader + Obsidian-style knowledge graph + dashboard (แผนที่จังหวัด/กราฟ ECharts) — `index.html`, `styles.css`, `app.js`, `vendor/` (d3, marked, echarts; hand-written/static; แก้ได้) และ `ui/data.js` (generated — pages + link graph + summary + `charts` จาก `build_dashboard_payload()`; ห้ามแก้มือ ให้รัน `scripts/build_wiki.py`)
@@ -1559,15 +1533,28 @@ def write_agents_md(stats: dict) -> None:
 7. ห้ามนำตัวเลขจากชุดข้อมูลคนละชุดกัน (event2026, Accidents API, HAIMS/ThaiRAP, BMA ฯลฯ) มาบวกหรือเทียบตรง ๆ
 8. ทุกครั้งที่ build ให้เพิ่มบันทึกใน `wiki/log.md` (สคริปต์ทำให้อัตโนมัติ); แก้หน้าเขียนมือแล้วให้เพิ่มบันทึกเอง
 9. **ห้าม commit ข้อมูลดิบหรือ `derived/` ขึ้น public repo** — `data/incidents/*.csv` และ `derived/` มีอีเมลผู้รายงาน (PII) และไฟล์ใหญ่ `.gitignore` ตัดไว้แล้ว; อย่าลบ `mask_contributor()` ใน `write_overview()` เพราะหน้านี้ถูกฝังลง `ui/data.js` ที่เผยแพร่สาธารณะ
+10. หน้าเครื่องมือ/มาตรฐานใน `knowledge/` ต้องมีสรุปภาษาเรียบง่าย 3 บรรทัดก่อนรายละเอียดหรือสูตร; หน้าทุกหน้าต้องมี `reviewer` และลิงก์แจ้งแก้ไข; ข้อจำกัดชุดข้อมูลฉบับเต็มเก็บที่ `wiki/datasets/incidents-2026/overview.md` ที่เดียว
 
-## วิธี build
+## วิธี build และข้อมูลเชิงเครื่อง
 ```bash
+pip install pandas numpy geopandas pyarrow
 python scripts/build_wiki.py                       # ใช้ค่าเริ่มต้น data/incidents/event2026.csv
 python scripts/build_wiki.py --input path/to.csv   # ระบุไฟล์เอง
 ```
+- สคริปต์เขียนทับหน้า generated (`wiki/index.md`, `wiki/datasets/incidents-2026/**`, `wiki/sources.md`), `derived/`, `ui/data.js`, `README.md`, `llms.txt`, `AGENTS.md` และเพิ่มบันทึกใน `wiki/log.md`; **ไม่แตะ** หน้าเขียนมือและไฟล์ static `ui/index.html`, `ui/app.js`, `ui/styles.css`
+- `derived/incidents_clean.parquet` — ตารางหลัก 1 แถว/1 `eid` พร้อมคอลัมน์คำนวณ; `derived/incidents_clean.csv.gz` — สำเนา CSV gzip; `derived/stats.json` — ค่าสรุปทั้งหมด
+- ตัวเลขเฉพาะเจาะจงให้ query parquet (DuckDB/pandas) ตามตัวอย่างใน `wiki/datasets/incidents-2026/queries.md` แทนการบวกมือ
+- UI อยู่ที่ `ui/index.html`, `ui/app.js`, `ui/styles.css` (static แก้มือได้) และอ่าน `ui/data.js` (generated; ห้ามแก้มือ)
+
+## กติกาการ commit และการเผยแพร่
+- **ห้าม commit** `data/incidents/*.csv` หรือ `derived/` — มีอีเมลผู้รายงาน (PII) และไฟล์ใหญ่ `.gitignore` ตัดไว้แล้ว
+- ตรวจ `git status` ก่อน commit; หน้าเขียนมือต้องมี `generated: false`, `pillar`, `reviewer` และส่วน "ผู้ตรวจทาน/แจ้งแก้ไข" ท้ายหน้า
+- หน้าทุกหน้าต้องมีชื่อผู้ตรวจทานและลิงก์แจ้งแก้ไข (GitHub Issues) — generated pages ได้จาก `frontmatter()`/`review_footer()` อัตโนมัติ
+- ข้อจำกัดฉบับเต็มอยู่ที่ `wiki/datasets/incidents-2026/overview.md` เท่านั้น หน้าอื่นให้ลิงก์มาที่หน้านี้แทนการคัดลอกซ้ำ
+- รายละเอียดภายใน/โค้ดที่ยังไม่เผยแพร่ให้เก็บใน `private/` (อยู่ใน `.gitignore`) ห้ามใส่ใน `wiki/` หรือ `wiki/notes/`
 
 ## Workflow: ตอบคำถาม
-1. เปิด `wiki/index.md` → เลือกเสา: `about/` (iTIC/วิธีใช้/ศัพท์), `knowledge/` (DRRS/ThaiRAP/SUMO/API), `topics/` (โครงการ), `datasets/` (ชุดข้อมูล)
+1. เปิด `wiki/index.md` → เริ่มจากคำถาม หรือเลือกหมวด: `about/` (iTIC/วิธีใช้/ศัพท์), `knowledge/` (เครื่องมือและมาตรฐาน: DRRS/ThaiRAP/SUMO/API), `topics/` (กรณีศึกษา), `datasets/` (ชุดข้อมูล)
 2. ตัวเลขชุดรายงานเหตุการณ์: อ่านหน้าภายใต้ `wiki/datasets/incidents-2026/` (overview, schema, types/<slug>.md, provinces/<slug>.md, months/YYYY-MM.md)
 3. ตัวเลขเฉพาะเจาะจง: query `derived/incidents_clean.parquet` (DuckDB/pandas — ดู `wiki/datasets/incidents-2026/queries.md`) แทนการบวกมือ
 4. ระบุข้อจำกัดเสมอ: จำนวนรายงาน vs เหตุการณ์จริง, `stop` ค่าเริ่มต้น 60 นาที, ช่วงข้อมูล ม.ค.–พ.ย. 2026, อคติผู้รายงาน (RVP/DOH Admin ฯลฯ)
@@ -1601,8 +1588,8 @@ def write_readme(stats: dict) -> None:
 
 ## โครงสร้าง 4 เสาหลัก
 - **เกี่ยวกับ iTIC** — [wiki/about/index.md](wiki/about/index.md): มูลนิธิ วิธีใช้วิกิ คำศัพท์
-- **องค์ความรู้** — [wiki/knowledge/index.md](wiki/knowledge/index.md): DRRS (ทฤษฎี+implementation), ThaiRAP/iRAP, Digital Twin & SUMO, Accidents API, RAIS
-- **หน้าเรื่อง** — [wiki/topics/index.md](wiki/topics/index.md): โครงการและกรณีศึกษา
+- **เครื่องมือและมาตรฐาน** — [wiki/knowledge/index.md](wiki/knowledge/index.md): DRRS (ทฤษฎีและวิธีใช้), ThaiRAP/iRAP, Digital Twin & SUMO, Accidents API, RAIS
+- **กรณีศึกษา** — [wiki/topics/index.md](wiki/topics/index.md): โครงการและกรณีศึกษา (กทม., ทล.4 กม. 151+500, น้ำท่วม ก.ย.–ต.ค. 2569)
 - **ชุดข้อมูล** — [wiki/datasets/index.md](wiki/datasets/index.md): ชุดข้อมูลรายงานเหตุการณ์ 2569 และ Accidents API
 
 ## ตัวเลข ณ build ล่าสุดของชุดรายงานเหตุการณ์ ({TODAY})
@@ -1617,12 +1604,12 @@ def write_readme(stats: dict) -> None:
 - LLM: [llms.txt](llms.txt) → [wiki/index.md](wiki/index.md)
 - AI agent ที่ดูแลต่อ: [AGENTS.md](AGENTS.md)
 
-## UI + กราฟแบบ Obsidian
+## UI (static web app)
 `ui/index.html` เป็น static web app (ไม่ต้อง build/ไม่ต้องต่อเน็ต) ประกอบด้วย
-- **โหมดเอกสาร:** อ่านวิกิทั้งหมดแบบ Markdown, sidebar สำรวจหน้า, ค้นหาทั่วทั้งวิกิ (Ctrl+K), สารบัญหน้า, ลิงก์เข้า/ออก, และ **กราฟเฉพาะหน้า** ด้านขวา
-- **โหมดกราฟความรู้ (Obsidian-style):** force-directed graph ของทุกหน้า (โหนด = หน้า, เส้น = ลิงก์), ซูม/แพน/ลากโหนดได้, hover เพื่อไฮไลต์เพื่อนบ้าน, คลิกโหนดเพื่อดูข้อมูล, ดับเบิลคลิกเพื่อเปิดหน้า, กรองตามหมวด (ดัชนี/เกี่ยวกับ iTIC/องค์ความรู้/หน้าเรื่อง/ชุดข้อมูล/ประเภท/จังหวัด/เดือน/แหล่งข้อมูล), กรองลิงก์น้ำหนัก ≥ 2, ดูแบบ local graph 1–2 hop รอบหน้าปัจจุบัน, ปรับแรงผลัก/ความยาวลิงก์, ค้นหาโหนดในกราฟ, ปุ่มจัดวางใหม่/พอดีจอ
-- **โหมดแดชบอร์ด (ECharts + แผนที่):** KPI การ์ด, แนวโน้มรายเดือนแบบ stacked bar, สัดส่วนประเภท (donut), **แผนที่จังหวัดไทยแบบ choropleth** (ซูม/แพนได้, ชี้ดูจำนวน, คลิกเปิดหน้าจังหวัด), จังหวัดสูงสุด Top 12, รายงานรายวัน + เฉลี่ย 7 วัน, heatmap วัน×ชั่วโมง, hotspot Top 12, การ์ดคุณภาพข้อมูล/ข้อจำกัด — คลิกกราฟเพื่อเปิดหน้าวิกิที่เกี่ยวข้องได้, รองรับธีมมืด/สว่างและหน้าจอแคบ
-- ข้อมูลที่ UI ใช้ (หน้า + ลิงก์ + สถิติ + ข้อมูลแดชบอร์ด/แผนที่) สร้างอัตโนมัติที่ `ui/data.js` โดย `scripts/build_wiki.py` (`build_dashboard_payload`) — ทุกตัวเลขในแดชบอร์ดเป็นจำนวนรายงานหลัง dedupe ด้วย `eid` ไม่ใช่จำนวนเหตุการณ์จริง และ `stop` ส่วนใหญ่เป็นค่าเริ่มต้น 60 นาที
+- **โหมดเอกสาร (ค่าเริ่มต้น):** อ่านวิกิทั้งหมดแบบ Markdown, sidebar สำรวจหน้า, ค้นหาทั่วทั้งวิกิ (Ctrl+K), ท้ายหน้าบอกผู้ตรวจทานและลิงก์แจ้งแก้ไข — กราฟและแผง context ด้านขวาซ่อนไว้เป็นค่าเริ่มต้น
+- **โหมดแดชบอร์ด (ECharts + แผนที่):** เปิดได้ที่ `#/dashboard` — KPI การ์ด, แนวโน้มรายเดือนแบบ stacked bar, สัดส่วนประเภท (donut), **แผนที่จังหวัดไทยแบบ choropleth**, จังหวัดสูงสุด Top 12, รายงานรายวัน + เฉลี่ย 7 วัน, heatmap วัน×ชั่วโมง, hotspot Top 12, การ์ดคุณภาพข้อมูล/ข้อจำกัด — รองรับธีมมืด/สว่างและหน้าจอแคบ
+- **โหมดกราฟความรู้ (Obsidian-style):** เปิดได้ที่ `#/graph` — force-directed graph ของทุกหน้า, ซูม/แพน/ลากโหนด, กรองตามหมวด (ดัชนี/เกี่ยวกับ iTIC/เครื่องมือและมาตรฐาน/กรณีศึกษา/ชุดข้อมูล/ประเภท/จังหวัด/เดือน)
+- ข้อมูลที่ UI ใช้ (หน้า + ลิงก์ + สถิติ + ข้อมูลแดชบอร์ด/แผนที่) สร้างอัตโนมัติที่ `ui/data.js` โดย `scripts/build_wiki.py` (`build_dashboard_payload`) — ทุกตัวเลขในแดชบอร์ดเป็นจำนวนรายงานหลัง dedupe ด้วย `eid` ไม่ใช่จำนวนเหตุการณ์จริง และ `stop` ส่วนใหญ่เป็นค่าเริ่มต้น 60 นาที (ข้อจำกัดฉบับเต็ม: [wiki/datasets/incidents-2026/overview.md](wiki/datasets/incidents-2026/overview.md))
 - เปิดผ่าน local server ก็ได้: `python -m http.server 8080` แล้วไปที่ `http://localhost:8080/ui/`
 - **Deploy (static):** push ขึ้น GitHub repo สาธารณะ (`.gitignore` ตัดข้อมูลดิบ `data/incidents/*.csv` และ `derived/` ที่มี PII/ไฟล์ใหญ่แล้ว — อีเมลผู้รายงานในหน้ารายงานถูก mask ก่อน publish) แล้วต่อ **Cloudflare Pages** (หรือ Netlify): Build command เว้นว่าง, Build output directory = `ui` — `ui/_headers` ตั้ง cache ให้แล้ว; ใช้ hash routing จึงไม่ต้องมี rewrite rule
 
@@ -1641,10 +1628,10 @@ derived/
   stats.json                          # ค่าสรุปทั้งหมด
   README.md
 wiki/
-  index.md                            # iTIC Hub (generated)
+  index.md                            # หน้าแรก iTIC Wiki (generated)
   about/                              # เขียนมือ: index, guide, glossary, organization
-  knowledge/                          # เขียนมือ: index, drrs, thairap, digital-twin-sumo, data-sources, accidents-api, rais
-  topics/                             # เขียนมือ: index, bma-blackspots
+  knowledge/                          # เครื่องมือและมาตรฐาน (เขียนมือ): index, drrs, thairap, digital-twin-sumo, data-sources, accidents-api, rais
+  topics/                             # กรณีศึกษา (เขียนมือ): index, bma-blackspots, highway-4-km151, flood-sep-oct-2026
   datasets/
     index.md                          # เขียนมือ
     incidents-2026/                   # generated: index, overview, schema, hotspots, queries, types/, provinces/, months/
@@ -1663,6 +1650,7 @@ python scripts/build_wiki.py --input data/incidents/event2026.csv
 สคริปต์จะเขียนทับหน้า generated (`wiki/index.md`, `wiki/datasets/incidents-2026/**`, `wiki/sources.md`), `derived/`, `ui/data.js`, `README.md`, `llms.txt`, `AGENTS.md` และเพิ่มบันทึกใน `wiki/log.md` — **ไม่แตะ** หน้าเขียนมือ (`wiki/about/`, `wiki/knowledge/`, `wiki/topics/`, `wiki/datasets/index.md`, `wiki/datasets/accidents-api/`, `wiki/notes/`) และไฟล์ static `ui/index.html`, `ui/app.js`, `ui/styles.css`
 
 ## ข้อจำกัดสำคัญ (อ่านก่อนใช้ตัวเลข)
+ข้อจำกัดฉบับเต็มอยู่ที่ [wiki/datasets/incidents-2026/overview.md](wiki/datasets/incidents-2026/overview.md) เท่านั้น — หน้าอื่นลิงก์มาที่นี่
 1. **จำนวนรายงาน ≠ จำนวนเหตุการณ์จริง** — หนึ่งเหตุการณ์มีหลายรายการได้ (รายงานใหม่ + 'คืบหน้า') และข้อมูลไม่ได้สุ่มตัวอย่าง
 2. **`stop` ส่วนใหญ่เป็นค่าเริ่มต้น 60 นาที** — ใช้ `start` วิเคราะห์เวลาและอย่าตีความ `duration_min` เป็นระยะเวลาจริง
 3. ข้อมูลครอบคลุม ม.ค.–พ.ย. 2026 เท่ากับ 11 เดือน (ไม่ครบปี)
@@ -1670,7 +1658,14 @@ python scripts/build_wiki.py --input data/incidents/event2026.csv
 5. รหัสประเภท/ชื่อประเภทและ hotspot อนุมานจากข้อความในหัวเรื่องอัตโนมัติ รหัส 1–15 เทียบกับ `scripts/data/event_code.csv` ได้
 6. ตัวเลขจากชุดข้อมูลคนละชุด (เช่น event2026 กับ Accidents API หรือ HAIMS) ห้ามนำมาบวกกัน
 
-รายละเอียดเพิ่มเติม: [wiki/datasets/incidents-2026/schema.md](wiki/datasets/incidents-2026/schema.md), [wiki/sources.md](wiki/sources.md), [wiki/datasets/incidents-2026/queries.md](wiki/datasets/incidents-2026/queries.md)
+## ข้อมูลเชิงเครื่อง การ build และการ commit
+- ไฟล์วิเคราะห์: `derived/incidents_clean.parquet` (1 แถว/1 `eid`), `derived/incidents_clean.csv.gz`, `derived/stats.json` (ไม่ commit)
+- ตัวเลขเฉพาะเจาะจง: query parquet ด้วย DuckDB/pandas ตาม [wiki/datasets/incidents-2026/queries.md](wiki/datasets/incidents-2026/queries.md) แทนการบวกมือ
+- สร้างใหม่: `python scripts/build_wiki.py` หรือ `python scripts/build_wiki.py --input path/to.csv` (เขียนทับหน้า generated, `derived/`, `ui/data.js`, `README.md`, `llms.txt`, `AGENTS.md` และเพิ่ม `wiki/log.md`)
+- **ห้าม commit** `data/incidents/*.csv` หรือ `derived/` — มีอีเมลผู้รายงาน (PII) และไฟล์ใหญ่ `.gitignore` ตัดไว้แล้ว; ข้อมูลภายในที่ยังไม่เผยแพร่เก็บใน `private/` (ignored)
+- หน้าเขียนมือ (`about/`, `knowledge/`, `topics/`, `datasets/index.md`, `datasets/accidents-api/`) แก้ได้โดยตรง ต้องมี `generated: false`, `pillar`, `reviewer` และส่วนผู้ตรวจทาน/แจ้งแก้ไขท้ายหน้า; ห้าม hardcode ตัวเลขในหน้าวิกิ
+- หน้าเครื่องมือ/มาตรฐานต้องมีสรุปภาษาเรียบง่าย 3 บรรทัดก่อนรายละเอียด/สูตร
+- กติกา AI agent: [AGENTS.md](AGENTS.md)
 """
     write_text(ROOT / "README.md", text)
 
@@ -1679,13 +1674,22 @@ python scripts/build_wiki.py --input data/incidents/event2026.csv
 # UI data (ui/data.js) — markdown pages + link graph for the static web UI
 # --------------------------------------------------------------------------
 UI_CORE_LABELS = {
-    "index.md": "iTIC Hub",
+    "index.md": "iTIC Wiki",
     "about/index.md": "เกี่ยวกับ iTIC Wiki",
     "about/guide.md": "วิธีใช้วิกิและการถามคำถาม",
     "about/glossary.md": "คำศัพท์และตัวย่อ",
     "about/organization.md": "มูลนิธิ iTIC",
-    "knowledge/index.md": "องค์ความรู้และแหล่งข้อมูล",
-    "topics/index.md": "หน้าเรื่อง",
+    "knowledge/index.md": "เครื่องมือและมาตรฐาน",
+    "knowledge/drrs.md": "DRRS — ทฤษฎีและวิธีใช้",
+    "knowledge/thairap.md": "ThaiRAP — Star Rating และผลประเมินของกรมทางหลวง",
+    "knowledge/digital-twin-sumo.md": "Digital Twin และ SUMO",
+    "knowledge/data-sources.md": "ชุดข้อมูลเปิด ฟีด และมาตรฐาน",
+    "knowledge/accidents-api.md": "iTIC Accidents API",
+    "knowledge/rais.md": "RAIS — ระบบบริหารความปลอดภัยทางถนน",
+    "topics/index.md": "กรณีศึกษา",
+    "topics/bma-blackspots.md": "การแก้จุดเสี่ยงของกรุงเทพมหานคร",
+    "topics/highway-4-km151.md": "กรณีศึกษา ทล.4 กม. 151+500",
+    "topics/flood-sep-oct-2026.md": "กรณีศึกษาน้ำท่วม ก.ย.–ต.ค. 2569",
     "datasets/index.md": "ชุดข้อมูลและผลวิเคราะห์",
     "datasets/incidents-2026/index.md": "ชุดข้อมูลรายงานเหตุการณ์ 2569",
     "datasets/incidents-2026/overview.md": "ภาพรวม",
@@ -1696,8 +1700,6 @@ UI_CORE_LABELS = {
     "datasets/incidents-2026/provinces/index.md": "จังหวัดทั้งหมด",
     "datasets/incidents-2026/months/index.md": "เดือนทั้งหมด",
     "datasets/accidents-api/blackspots.md": "จุดเสี่ยงจาก Accidents API",
-    "sources.md": "Sources / แหล่งข้อมูล",
-    "log.md": "Build Log",
 }
 MD_LINK_RE = re.compile(r"\]\(([^)]+)\)")
 
@@ -1852,12 +1854,25 @@ def build_dashboard_payload(df: pd.DataFrame, stats: dict) -> dict:
     }
 
 
+def append_generated_footers() -> None:
+    """เพิ่มชื่อผู้ตรวจทาน/ช่องทางแจ้งแก้ไขท้ายหน้าสร้างอัตโนมัติ (ยกเว้น sources/log)."""
+    targets = [WIKI / "index.md", *sorted(DATASET_DIR.rglob("*.md"))]
+    for path in targets:
+        if not path.exists():
+            continue
+        text = path.read_text(encoding="utf-8")
+        if "ผู้ตรวจทาน:" in text:
+            continue
+        write_text(path, text.rstrip("\n") + "\n" + review_footer())
+
+
 def write_ui_data(stats: dict, df: pd.DataFrame) -> None:
     import posixpath
     from urllib.parse import unquote
 
     wiki_files = sorted(p for p in WIKI.rglob("*.md")
-                        if not p.relative_to(WIKI).as_posix().startswith("notes/"))
+                        if not p.relative_to(WIKI).as_posix().startswith("notes/")
+                        and p.relative_to(WIKI).as_posix() not in ("sources.md", "log.md"))
     raw_pages: dict[str, dict] = {}
     for f in wiki_files:
         pid = f.relative_to(WIKI).as_posix()
@@ -1930,7 +1945,7 @@ def write_ui_data(stats: dict, df: pd.DataFrame) -> None:
 
         meta = {k: fm.get(k) for k in ("page_type", "pillar", "status", "code", "slug", "title_th", "title_en",
                                        "province_th", "province_en", "region_th", "month",
-                                       "month_th", "records", "updated", "generated", "source")
+                                       "month_th", "records", "updated", "generated", "source", "reviewer")
                 if k in fm}
         pages[pid] = {
             "id": pid,
@@ -2029,6 +2044,7 @@ def main() -> int:
     write_agents_md(stats)
     write_readme(stats)
     write_log(stats)
+    append_generated_footers()
     write_ui_data(stats, df)
 
     if not args.quiet:

@@ -1,22 +1,20 @@
 # iTIC Wiki
 
-> วิกิสำหรับ LLM/มนุษย์ ของมูลนิธิศูนย์ข้อมูลจราจรอัจฉริยะไทย (iTIC) ครอบคลุมข้อมูลการเดินทาง ความปลอดภัยทางถนน เครื่องมือ/มาตรฐาน และโครงการ. โครงสร้าง 4 เสาหลัก: เกี่ยวกับ iTIC, องค์ความรู้, หน้าเรื่อง, ชุดข้อมูล. ชุดข้อมูลรายงานเหตุการณ์ iTIC ปี 2026 (ม.ค.–พ.ย.) จาก data/incidents/event2026.csv: 72,501 แถวดิบ → 68,012 รายงานไม่ซ้ำ (eid), 18 ประเภท, 77 จังหวัด, 172 ผู้รายงาน; ข้อมูลเป็นรายงานเหตุการณ์ ไม่ใช่สถิติความถี่ที่สุ่มตัวอย่าง; stop ส่วนใหญ่เป็นค่าเริ่มต้น 60 นาที.
+> วิกิสำหรับ LLM/มนุษย์ ของมูลนิธิศูนย์ข้อมูลจราจรอัจฉริยะไทย (iTIC) ครอบคลุมข้อมูลการเดินทาง ความปลอดภัยทางถนน เครื่องมือ/มาตรฐาน และกรณีศึกษา. โครงสร้าง 4 เสาหลัก: เกี่ยวกับ iTIC, เครื่องมือและมาตรฐาน, กรณีศึกษา, ชุดข้อมูล. ชุดข้อมูลรายงานเหตุการณ์ iTIC ปี 2026 (ม.ค.–พ.ย.): 72,501 แถวดิบ → 68,012 รายงานไม่ซ้ำ (eid), 18 ประเภท, 77 จังหวัด, 172 ผู้รายงาน; ข้อมูลเป็นรายงานเหตุการณ์ ไม่ใช่สถิติความถี่ที่สุ่มตัวอย่าง; stop ส่วนใหญ่เป็นค่าเริ่มต้น 60 นาที. ข้อจำกัดฉบับเต็มอยู่ที่ wiki/datasets/incidents-2026/overview.md เท่านั้น.
 
 ## เริ่มต้น
 - [iTIC Wiki (index)](wiki/index.md): หน้าแรกและทางเข้า 4 เสาหลัก
 - [เกี่ยวกับ iTIC](wiki/about/index.md): มูลนิธิ วิธีใช้วิกิ คำศัพท์
-- [องค์ความรู้](wiki/knowledge/index.md): DRRS, ThaiRAP, Digital Twin & SUMO, API, RAIS, แหล่งข้อมูล
-- [หน้าเรื่อง](wiki/topics/index.md): โครงการและกรณีศึกษา
+- [เครื่องมือและมาตรฐาน](wiki/knowledge/index.md): DRRS, ThaiRAP, Digital Twin & SUMO, API, RAIS, แหล่งข้อมูล
+- [กรณีศึกษา](wiki/topics/index.md): โครงการและกรณีศึกษา (กทม., ทล.4 กม. 151+500, น้ำท่วม ก.ย.–ต.ค. 2569)
 - [ชุดข้อมูล](wiki/datasets/index.md): ชุดข้อมูลทั้งหมด (รายงานเหตุการณ์ 2569, Accidents API)
 
 ## ชุดข้อมูลรายงานเหตุการณ์ 2569 (Incident reports 2026)
 - [Dataset index](wiki/datasets/incidents-2026/index.md): สารบัญชุดข้อมูล
-- [Overview](wiki/datasets/incidents-2026/overview.md): ภาพรวม ตัวเลขสำคัญ แนวโน้ม คุณภาพข้อมูล ข้อควรระวัง
+- [Overview](wiki/datasets/incidents-2026/overview.md): ภาพรวม ตัวเลขสำคัญ แนวโน้ม คุณภาพข้อมูล และข้อจำกัดฉบับเต็ม
 - [Schema](wiki/datasets/incidents-2026/schema.md): ฟิลด์ทั้งหมด รหัสประเภท กฎทำความสะอาด
 - [Hotspots](wiki/datasets/incidents-2026/hotspots.md): สถานที่/เส้นทางที่ถูกรายงานบ่อยที่สุด
 - [Query cookbook](wiki/datasets/incidents-2026/queries.md): DuckDB SQL + pandas กับ derived/incidents_clean.parquet
-- [Sources](wiki/sources.md): ที่มา SHA-256 และไฟล์ derived
-- [Log](wiki/log.md): ประวัติการ build/แก้ไข
 
 ## Incident types
 - [อุบัติเหตุ (Traffic accident)](wiki/datasets/incidents-2026/types/accident.md): 39,874 records

@@ -3,6 +3,7 @@ page_type: "about"
 pillar: "about"
 generated: false
 updated: "2026-12-29"
+reviewer: "ทีม iTIC Wiki"
 ---
 
 # เกี่ยวกับ iTIC Wiki
@@ -11,17 +12,23 @@ iTIC Wiki เป็นคลังความรู้และข้อมู�
 
 ## เสาหลักของวิกิ
 
-| เสา | หน้า | เนื้อหา |
+| เสา | เริ่มที่ | เนื้อหา |
 | --- | --- | --- |
-| เกี่ยวกับ iTIC | [about/index.md](index.md) | มูลนิธิ · วิธีใช้วิกิ · คำศัพท์ |
-| องค์ความรู้ | [../knowledge/index.md](../knowledge/index.md) | มาตรฐาน เครื่องมือ และแหล่งข้อมูล (DRRS, ThaiRAP/iRAP, Digital Twin & SUMO, API, RAIS) |
-| หน้าเรื่อง | [../topics/index.md](../topics/index.md) | การนำไปใช้ โครงการ และกรณีศึกษา |
-| ชุดข้อมูล | [../datasets/index.md](../datasets/index.md) | ชุดข้อมูลและผลวิเคราะห์ (รายงานเหตุการณ์ 2569, Accidents API) |
+| เกี่ยวกับ iTIC | [เกี่ยวกับ iTIC Wiki](index.md) | มูลนิธิ · วิธีใช้วิกิ · คำศัพท์ |
+| เครื่องมือและมาตรฐาน | [เครื่องมือและมาตรฐาน](../knowledge/index.md) | มาตรฐาน เครื่องมือ และแหล่งข้อมูล (DRRS, ThaiRAP/iRAP, Digital Twin & SUMO, API, RAIS) |
+| กรณีศึกษา | [กรณีศึกษา](../topics/index.md) | การนำไปใช้ โครงการ และกรณีศึกษา |
+| ชุดข้อมูล | [ชุดข้อมูลและผลวิเคราะห์](../datasets/index.md) | ชุดข้อมูลและผลวิเคราะห์ (รายงานเหตุการณ์ 2569, Accidents API) |
 
 ## หน้าในหมวดนี้
 
 - [มูลนิธิศูนย์ข้อมูลจราจรอัจฉริยะไทย (iTIC)](organization.md)
 - [วิธีใช้วิกิและการถามคำถาม](guide.md)
 - [คำศัพท์และตัวย่อ](glossary.md)
+
+## แจ้งแก้ไข
+
+พบข้อมูลผิดหรืออยากเพิ่มเนื้อหา แจ้งได้ที่ [GitHub Issues ของ iTIC Wiki](https://github.com/pprathom/iTICwiki/issues/new) — แต่ละหน้ามีชื่อผู้ตรวจทานระบุไว้
+
+> ผู้ตรวจทาน: ทีม iTIC Wiki · พบข้อมูลผิดหรือลิงก์เสีย? [แจ้งแก้ไขที่ GitHub Issues](https://github.com/pprathom/iTICwiki/issues/new)
 
 - [หน้าแรกของวิกิ](../index.md)

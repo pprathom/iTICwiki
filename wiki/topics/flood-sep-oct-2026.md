@@ -3,7 +3,7 @@ page_type: "topic"
 pillar: "topics"
 generated: false
 status: "draft"
-updated: "2026-12-29"
+updated: "2026-12-30"
 reviewer: "ทีม iTIC Wiki"
 ---
 
@@ -29,6 +29,7 @@ reviewer: "ทีม iTIC Wiki"
 
 ## หน้าที่เกี่ยวข้อง
 
+- [Flood scan — ตรวจจับน้ำท่วมบนถนนจากข้อมูล GPS](flood-scan-gps.md) — โครงการเว็บแผนที่ที่ชี้ถนนที่น่าจะท่วมจากความผิดปกติของจำนวนรถ GPS ช่วง 25 ก.ย.–1 ต.ค. 2569 (คนละแหล่งข้อมูลกับชุดรายงานเหตุการณ์)
 - [น้ำท่วม (Flooding)](../datasets/incidents-2026/types/flooding.md)
 - [ประเภทเหตุการณ์ทั้งหมด](../datasets/incidents-2026/types/index.md)
 - [กันยายน 2569](../datasets/incidents-2026/months/2026-09.md)

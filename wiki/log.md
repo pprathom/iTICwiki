@@ -88,3 +88,9 @@ generated: false
 ## 2026-12-30 — datasets: ตารางรหัสจังหวัด 77 แถวใน schema.md
 - `write_schema_page(stats, geocodes)` เพิ่มหัวข้อ "ตารางรหัสจังหวัด (77 จังหวัด)" ใน `wiki/datasets/incidents-2026/schema.md` — คอลัมน์รหัส `province_code`, จังหวัด (ลิงก์หน้าจังหวัด), English, ภาค, จำนวนรายงานหลัง dedupe (คำนวณจาก `stats['by_province']` ไม่ hardcode)
 - รัน build ใหม่ — ตารางแสดงในเว็บ UI ที่หน้า Schema / นิยาม (`#/page/datasets/incidents-2026/schema.md`), ตรวจลิงก์ภายในแล้วไม่มีลิงก์เสีย
+
+## 2026-12-30 — topics: Flood scan (ตรวจจับน้ำท่วมจาก GPS)
+- เพิ่มหน้าเขียนมือ `wiki/topics/flood-scan-gps.md` — แหล่งที่มา <https://flood-scan-bkk-vicinity.netlify.app/> (อ่านหน้าและ DATA ที่ฝังในหน้าเว็บ 2026-12-30)
+- สรุปวิธีคำนวณ (OSM ~200 ม., นับ imei ไม่ซ้ำที่วิ่ง ≥10 กม./ชม. ต่อชั่วโมง, baseline median วันเดียวกันในสัปดาห์ชั่วโมงเดียวกันย้อนหลัง 28 วัน ใช้ 1–24 ก.ย. 2569, ปรับด้วยอัตราส่วนรวมเมือง clip 0.4–1.5, z-score ≥3), เกณฑ์ตัดสิน, ตัวเลขจาก DATA (7,195 ท่อน-วัน / 4,186 ท่อน / 284 ถนน; IMPASSABLE 1,320 · DEGRADED 5,875; พีค 26 ก.ย.; กทม. 5,815 · ปทุมธานี 854 · สมุทรปราการ 526) และข้อควรระวัง
+- เชื่อมลิงก์: `wiki/topics/index.md`, `wiki/topics/flood-sep-oct-2026.md`; แก้ generator (`PAGE_LABELS`, ตารางคำถามหน้าแรก, รายการ topics ใน AGENTS/README/llms) แล้วรัน build — 138 md files, 0 ลิงก์เสีย
+- หมายเหตุความถูกต้อง: หน้าเว็บไม่ระบุผู้จัดทำ/แหล่งข้อมูล GPS จึงบันทึกไว้ชัดเจนว่ายังไม่ยืนยันว่าเป็นข้อมูล iTIC และห้ามนำตัวเลขไปบวก/เทียบกับชุดรายงานเหตุการณ์ 2569

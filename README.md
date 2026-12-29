@@ -6,7 +6,7 @@
 ## โครงสร้าง 4 เสาหลัก
 - **เกี่ยวกับ iTIC** — [wiki/about/index.md](wiki/about/index.md): มูลนิธิ วิธีใช้วิกิ คำศัพท์
 - **เครื่องมือและมาตรฐาน** — [wiki/knowledge/index.md](wiki/knowledge/index.md): DRRS (ทฤษฎีและวิธีใช้), ThaiRAP/iRAP, Digital Twin & SUMO, Accidents API, RAIS, iTIC Lively
-- **กรณีศึกษา** — [wiki/topics/index.md](wiki/topics/index.md): โครงการและกรณีศึกษา (กทม., ทล.4 กม. 151+500, น้ำท่วม ก.ย.–ต.ค. 2569)
+- **กรณีศึกษา** — [wiki/topics/index.md](wiki/topics/index.md): โครงการและกรณีศึกษา (กทม., ทล.4 กม. 151+500, น้ำท่วม ก.ย.–ต.ค. 2569, Flood scan จาก GPS)
 - **ชุดข้อมูล** — [wiki/datasets/index.md](wiki/datasets/index.md): ชุดข้อมูลรายงานเหตุการณ์ 2569 และ Accidents API
 
 ## ตัวเลข ณ build ล่าสุดของชุดรายงานเหตุการณ์ (2026-12-30)
@@ -50,7 +50,7 @@ wiki/
   index.md                            # หน้าแรก iTIC Wiki (generated)
   about/                              # เขียนมือ: index, guide, glossary, organization
   knowledge/                          # เครื่องมือและมาตรฐาน (เขียนมือ): index, drrs, thairap, digital-twin-sumo, data-sources, accidents-api, rais, lively
-  topics/                             # กรณีศึกษา (เขียนมือ): index, bma-blackspots, highway-4-km151, flood-sep-oct-2026
+  topics/                             # กรณีศึกษา (เขียนมือ): index, bma-blackspots, highway-4-km151, flood-sep-oct-2026, flood-scan-gps
   datasets/
     index.md                          # เขียนมือ
     incidents-2026/                   # generated: index, overview, schema, hotspots, queries, types/, provinces/, months/

@@ -59,3 +59,7 @@ generated: false
 ## 2026-12-29 — knowledge: iTIC Lively
 - เพิ่ม `wiki/knowledge/lively.md` อธิบายความหมายของ speed/liveliness, วิธีอ่าน `vol`/`idx`/`hours`, การใช้ใน LINE bot และข้อจำกัด
 - เพิ่มลิงก์ใน `wiki/knowledge/index.md`, `wiki/knowledge/data-sources.md` และรายการในหน้าแรก/llms/README/AGENTS/UI metadata
+
+## 2026-12-29 — knowledge: RAIS Dashboard
+- เพิ่มลิงก์และคำอธิบาย `https://rais.iticfoundation.org/dashboard` ใน `wiki/knowledge/rais.md` — แดชบอร์ดสถิติตามพื้นที่ถึงระดับตำบล
+- ระบุข้อควรระวังไม่ให้นำตัวเลขไปบวกหรือเทียบตรง ๆ กับชุดรายงานเหตุการณ์ 2569

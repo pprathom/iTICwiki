@@ -1,5 +1,6 @@
 ---
 page_type: "knowledge"
+pillar: "knowledge"
 generated: false
 updated: "2026-12-28"
 ---
@@ -10,5 +11,5 @@ updated: "2026-12-28"
 
 ตามเอกสาร [Accidents API](accidents-api.md) การสรุปอุบัติเหตุตามรัศมีใช้ข้อมูลจาก RAIS
 
-- [ความรู้และแหล่งข้อมูลทั้งหมด](index.md)
+- [องค์ความรู้ทั้งหมด](index.md)
 - [หน้าแรกของวิกิ](../index.md)

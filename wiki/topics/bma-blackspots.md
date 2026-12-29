@@ -1,5 +1,6 @@
 ---
 page_type: "topic"
+pillar: "topics"
 generated: false
 status: "draft"
 updated: "2026-12-29"
@@ -83,9 +84,12 @@ updated: "2026-12-29"
 
 ## หน้าที่เกี่ยวข้อง
 
-- [DRRS](drrs.md)
-- [จุดเสี่ยงจาก Accidents API](../knowledge/blackspots.md)
-- [กรุงเทพมหานคร](../provinces/bangkok.md)
+- [DRRS — ทฤษฎีและการนำไปใช้จริง](../knowledge/drrs.md)
+- [ThaiRAP — Star Rating และผลประเมินของกรมทางหลวง (HSMS)](../knowledge/thairap.md)
+- [จุดเสี่ยงจาก Accidents API (ผลวิเคราะห์)](../datasets/accidents-api/blackspots.md)
+- [กรุงเทพมหานคร — ชุดข้อมูลรายงานเหตุการณ์ 2569](../datasets/incidents-2026/provinces/bangkok.md)
+- [หน้าเรื่องทั้งหมด](index.md)
+- [หน้าแรกของวิกิ](../index.md)
 
 ## แหล่งอ้างอิง
 

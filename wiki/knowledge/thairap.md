@@ -1,5 +1,6 @@
 ---
 page_type: "knowledge"
+pillar: "knowledge"
 generated: false
 status: "draft"
 updated: "2026-12-29"
@@ -9,7 +10,7 @@ updated: "2026-12-29"
 
 > **สรุปสั้น:** กรมทางหลวงประเมินถนนทุก 100 ม. ตามวิธี ThaiRAP/iRAP ผ่านระบบ HSMS ได้ผลประเมินตัวเต็ม 22,066 กม. (แยกทิศทาง 35,402 กม.) จากโครงข่าย 52,494 กม. พบว่า **รถยนต์มีระยะทาง 35.6% ที่ได้ 3 ดาวขึ้นไป** และอุบัติเหตุที่มีผู้เสียชีวิตลดลงตามระดับดาว (1–2 ดาว 12.3% → 4–5 ดาว 7.8%) หน้านี้สรุปจากสไลด์ของกรมทางหลวงในงาน 6th iTIC Forum 2026
 
-> **หมายเหตุ:** ในหน้า [DRRS Platform](drrs-platform.md) คำว่า "ThaiRAP" หมายถึงโปรเจกต์ดึงข้อมูล ViDA (`fetch_vida_star_ratings.py`) — คนละส่วนกับหน้านี้ซึ่งคือผลประเมิน Star Rating ของกรมทางหลวง (ระบบ HSMS พัฒนาร่วมกับ ThaiRAP)
+> **หมายเหตุ:** ในหน้า [DRRS](drrs.md) หัวข้อ implementation คำว่า "ThaiRAP" หมายถึงโปรเจกต์ดึงข้อมูล ViDA (`fetch_vida_star_ratings.py`) — คนละส่วนกับหน้านี้ซึ่งคือผลประเมิน Star Rating ของกรมทางหลวง (ระบบ HSMS พัฒนาร่วมกับ ThaiRAP)
 
 ## สถิติอุบัติเหตุ (หน้า 2)
 
@@ -162,11 +163,11 @@ updated: "2026-12-29"
 
 ## หน้าที่เกี่ยวข้อง
 
-- [DRRS — สูตรและทฤษฎี](../topics/drrs.md)
-- [DRRS Platform — การนำไปใช้จริง (ThaiRAP / iTIC_FCD / drrs-platform)](drrs-platform.md)
+- [DRRS — ทฤษฎีและการนำไปใช้จริง (ThaiRAP / iTIC_FCD / drrs-platform)](drrs.md)
+- [Digital Twin และ SUMO](digital-twin-sumo.md)
 - [การแก้จุดเสี่ยงของกรุงเทพมหานคร](../topics/bma-blackspots.md)
 - [iTIC Accidents API](accidents-api.md)
-- [ความรู้และแหล่งข้อมูลทั้งหมด](index.md)
+- [องค์ความรู้ทั้งหมด](index.md)
 - [หน้าแรกของวิกิ](../index.md)
 
 ## แหล่งอ้างอิง

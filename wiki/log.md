@@ -34,3 +34,9 @@ generated: false
 - coverage: 2026-01-01T00:05:00 → 2026-11-30T23:53:00; 18 types, 77 provinces (+123 unknown), 172 contributors
 - generated: 124 wiki pages + derived/incidents_clean.parquet, derived/stats.json, derived/incidents_clean.csv.gz
 
+## 2026-12-29 — restructure: iTIC Wiki 4 เสาหลัก
+- ปรับโครงสร้างเป็น 4 เสาหลัก: `about/` (index, organization, guide, glossary) · `knowledge/` (drrs รวมทฤษฎี+implementation, thairap, digital-twin-sumo, data-sources, accidents-api, rais) · `topics/` (index, bma-blackspots) · `datasets/` (index, incidents-2026 จาก generator, accidents-api/blackspots)
+- ย้ายหน้าชุดข้อมูลที่ generate ไป `wiki/datasets/incidents-2026/` (index, overview, schema, hotspots, queries, types/, provinces/, months/) และให้ `wiki/index.md` เป็น iTIC Hub; เพิ่ม `pillar` ใน frontmatter
+- รวม `topics/drrs.md` + `knowledge/drrs-platform.md` เป็น `knowledge/drrs.md` หน้าเดียว; ย้าย `knowledge/organization.md` → `about/organization.md`; `knowledge/blackspots.md` → `datasets/accidents-api/blackspots.md`; `topics/digital-twin-sumo.md` → `knowledge/digital-twin-sumo.md`
+- แก้ `scripts/build_wiki.py` (path, hub, dataset index, llms/README/AGENTS, category UI data) + `ui/app.js`, `ui/index.html`, `ui/styles.css` (หมวด about/dataset, sidebar 4 เสา, breadcrumb, ลิงก์แดชบอร์ด)
+- รัน `python scripts/build_wiki.py` — 134 md files, 68,012 records; ตรวจลิงก์ .md ภายใน wiki ไม่พบลิงก์เสีย

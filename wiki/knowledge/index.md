@@ -1,18 +1,29 @@
 ---
 page_type: "knowledge"
+pillar: "knowledge"
 generated: false
-updated: "2026-12-28"
+updated: "2026-12-29"
 ---
 
-# ความรู้และแหล่งข้อมูล iTIC
+# องค์ความรู้และแหล่งข้อมูล iTIC
 
-- [เกี่ยวกับมูลนิธิ iTIC](organization.md)
+หน้าในหมวดนี้อธิบายมาตรฐาน เครื่องมือ ระบบ และแหล่งข้อมูลของ iTIC และพันธมิตร — เป็นหน้าเขียนมือ แก้ไขได้โดยตรง
+
+## เครื่องมือและมาตรฐาน
+
+- [Dynamic Road Risk Score (DRRS) v3.2 — ทฤษฎีและการนำไปใช้จริง](drrs.md) — สูตร 4 เลนส์ การวินิจฉัย และ implementation (ThaiRAP / iTIC_FCD / drrs-platform-v3-2)
+- [ThaiRAP — Star Rating และผลประเมินของกรมทางหลวง (HSMS)](thairap.md) — ผลประเมินถนนและสถิติอุบัติเหตุจากสไลด์กรมทางหลวง 6th iTIC Forum 2026
+- [Digital Twin และ SUMO — เครื่องยนต์จำลองการเดินทางและขนส่ง](digital-twin-sumo.md) — แนวคิด Digital Twin, TraCI, พฤติกรรมขับขี่แบบไทย, งานที่ใช้ SUMO
+
+## ข้อมูลและบริการ
+
 - [ชุดข้อมูลเปิด ฟีด และมาตรฐาน](data-sources.md)
 - [iTIC Accidents API](accidents-api.md)
-- [จุดเสี่ยงจาก Accidents API](blackspots.md)
-- [RAIS ระบบบริหารความปลอดภัยทางถนน](rais.md)
-- [DRRS Platform — การนำไปใช้จริง (ThaiRAP / iTIC_FCD / drrs-platform)](drrs-platform.md)
-- [ThaiRAP — Star Rating และผลประเมินของกรมทางหลวง (HSMS)](thairap.md)
+- [RAIS — ระบบบริหารความปลอดภัยทางถนน](rais.md)
 
-- [ความรู้และแหล่งข้อมูลทั้งหมด](index.md)
+## ดูเพิ่ม
+
+- [เกี่ยวกับ iTIC Wiki](../about/index.md) — มูลนิธิ วิธีใช้ และคำศัพท์
+- [หน้าเรื่อง](../topics/index.md) — โครงการและกรณีศึกษา
+- [ชุดข้อมูล](../datasets/index.md) — ชุดข้อมูลรายงานเหตุการณ์ 2569 และผลวิเคราะห์
 - [หน้าแรกของวิกิ](../index.md)

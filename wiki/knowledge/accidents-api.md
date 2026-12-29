@@ -1,5 +1,6 @@
 ---
 page_type: "knowledge"
+pillar: "knowledge"
 generated: false
 updated: "2026-12-28"
 ---
@@ -29,5 +30,6 @@ Base URL: `https://api.iticfoundation.org/accidents` (เวอร์ชัน 1
 - ข้อมูลรายระเบียนมีรายละเอียดผู้ประสบเหตุ วิกินี้เผยแพร่เฉพาะยอดรวม
 - เป็นคนละชุดข้อมูลกับรายงานเหตุการณ์ในหน้าอื่น ห้ามนำตัวเลขมาบวกกัน
 
-- [ความรู้และแหล่งข้อมูลทั้งหมด](index.md)
+- [จุดเสี่ยงจาก Accidents API (ผลวิเคราะห์)](../datasets/accidents-api/blackspots.md)
+- [องค์ความรู้ทั้งหมด](index.md)
 - [หน้าแรกของวิกิ](../index.md)

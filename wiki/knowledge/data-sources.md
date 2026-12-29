@@ -1,5 +1,6 @@
 ---
 page_type: "knowledge"
+pillar: "knowledge"
 generated: false
 updated: "2026-12-28"
 ---
@@ -25,9 +26,9 @@ updated: "2026-12-28"
 ## เอกสารอ้างอิง
 
 - [Data dictionary ของฟีดเหตุการณ์](https://traffic.longdo.com/feed/doc/event_datadict.rtf)
-- [รหัสเหตุการณ์](https://traffic.longdo.com/feed/doc/event_code.csv) ดูตารางใน [schema](../schema.md)
+- [รหัสเหตุการณ์](https://traffic.longdo.com/feed/doc/event_code.csv) ดูตารางใน [schema](../datasets/incidents-2026/schema.md)
 
 ดึงข้อมูล 2026-12-28
 
-- [ความรู้และแหล่งข้อมูลทั้งหมด](index.md)
+- [องค์ความรู้ทั้งหมด](index.md)
 - [หน้าแรกของวิกิ](../index.md)

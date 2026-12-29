@@ -26,10 +26,10 @@ updated: "2026-12-29"
 | ไฟล์ | ขนาด | SHA-256 (16 ตัวแรก) |
 | --- | --- | --- |
 | `derived/incidents_clean.parquet` | 13,579,483 bytes | `c245c3fc3d4b768f…` |
-| `derived/incidents_clean.csv.gz` | 8,330,376 bytes | `e9b7e91b4789fc30…` |
+| `derived/incidents_clean.csv.gz` | 8,330,376 bytes | `bc1591c499fddd42…` |
 | `derived/stats.json` | 76,468 bytes | `977ce5a0aa9f0d08…` |
 
-- `derived/incidents_clean.parquet` — ตารางหลัก 68,012 แถว (1 แถว/1 eid) ดู schema ที่ [schema.md](schema.md)
+- `derived/incidents_clean.parquet` — ตารางหลัก 68,012 แถว (1 แถว/1 eid) ดู schema ที่ [schema.md](datasets/incidents-2026/schema.md)
 - `derived/incidents_clean.csv.gz` — สำเนา CSV แบบ gzip
 - `derived/stats.json` — ค่าสรุปทั้งหมดที่ใช้สร้างหน้า wiki
 
@@ -49,4 +49,4 @@ python scripts/build_wiki.py
 python scripts/build_wiki.py --input data/incidents/event2026.csv
 ```
 
-- [กลับไปภาพรวม](overview.md) | [log.md](log.md)
+- [ชุดข้อมูลรายงานเหตุการณ์ 2569](datasets/incidents-2026/overview.md) | [ชุดข้อมูลทั้งหมด](datasets/index.md) | [หน้าแรกของวิกิ](index.md) | [log.md](log.md)

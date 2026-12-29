@@ -1,51 +1,50 @@
-# iTIC Traffic Incident Wiki (2026)
+# iTIC Wiki
 
-> วิกิสำหรับ LLM/Machine-readable สรุปข้อมูลเหตุการณ์จราจร iTIC ปี 2026 (ม.ค.–พ.ย.) จาก data/incidents/event2026.csv: 72,501 แถวดิบ → 68,012 รายงานไม่ซ้ำ (eid), 18 ประเภท, 77 จังหวัด, 172 ผู้รายงาน. ข้อมูลเป็นรายงานเหตุการณ์ ไม่ใช่สถิติความถี่ที่สุ่มตัวอย่าง; stop ส่วนใหญ่เป็นค่าเริ่มต้น 60 นาที.
+> วิกิสำหรับ LLM/มนุษย์ ของมูลนิธิศูนย์ข้อมูลจราจรอัจฉริยะไทย (iTIC) ครอบคลุมข้อมูลการเดินทาง ความปลอดภัยทางถนน เครื่องมือ/มาตรฐาน และโครงการ. โครงสร้าง 4 เสาหลัก: เกี่ยวกับ iTIC, องค์ความรู้, หน้าเรื่อง, ชุดข้อมูล. ชุดข้อมูลรายงานเหตุการณ์ iTIC ปี 2026 (ม.ค.–พ.ย.) จาก data/incidents/event2026.csv: 72,501 แถวดิบ → 68,012 รายงานไม่ซ้ำ (eid), 18 ประเภท, 77 จังหวัด, 172 ผู้รายงาน; ข้อมูลเป็นรายงานเหตุการณ์ ไม่ใช่สถิติความถี่ที่สุ่มตัวอย่าง; stop ส่วนใหญ่เป็นค่าเริ่มต้น 60 นาที.
 
-## Core
-- [Index](wiki/index.md): สารบัญทุกหน้า
-- [Overview](wiki/overview.md): ภาพรวม ตัวเลขสำคัญ แนวโน้ม คุณภาพข้อมูล ข้อควรระวัง
-- [Schema](wiki/schema.md): ฟิลด์ทั้งหมด รหัสประเภททั้ง 18 รหัส กฎทำความสะอาด
-- [Hotspots](wiki/hotspots.md): 60 สถานที่/เส้นทางที่ถูกรายงานบ่อยที่สุด
-- [Query cookbook](wiki/queries.md): DuckDB SQL + pandas กับ derived/incidents_clean.parquet
+## เริ่มต้น
+- [iTIC Wiki (index)](wiki/index.md): หน้าแรกและทางเข้า 4 เสาหลัก
+- [เกี่ยวกับ iTIC](wiki/about/index.md): มูลนิธิ วิธีใช้วิกิ คำศัพท์
+- [องค์ความรู้](wiki/knowledge/index.md): DRRS, ThaiRAP, Digital Twin & SUMO, API, RAIS, แหล่งข้อมูล
+- [หน้าเรื่อง](wiki/topics/index.md): โครงการและกรณีศึกษา
+- [ชุดข้อมูล](wiki/datasets/index.md): ชุดข้อมูลทั้งหมด (รายงานเหตุการณ์ 2569, Accidents API)
+
+## ชุดข้อมูลรายงานเหตุการณ์ 2569 (Incident reports 2026)
+- [Dataset index](wiki/datasets/incidents-2026/index.md): สารบัญชุดข้อมูล
+- [Overview](wiki/datasets/incidents-2026/overview.md): ภาพรวม ตัวเลขสำคัญ แนวโน้ม คุณภาพข้อมูล ข้อควรระวัง
+- [Schema](wiki/datasets/incidents-2026/schema.md): ฟิลด์ทั้งหมด รหัสประเภท กฎทำความสะอาด
+- [Hotspots](wiki/datasets/incidents-2026/hotspots.md): สถานที่/เส้นทางที่ถูกรายงานบ่อยที่สุด
+- [Query cookbook](wiki/datasets/incidents-2026/queries.md): DuckDB SQL + pandas กับ derived/incidents_clean.parquet
 - [Sources](wiki/sources.md): ที่มา SHA-256 และไฟล์ derived
-- [Log](wiki/log.md): ประวัติการ build
+- [Log](wiki/log.md): ประวัติการ build/แก้ไข
 
 ## Incident types
-- [อุบัติเหตุ (Traffic accident)](wiki/types/accident.md): 39,874 records
-- [น้ำท่วม (Flooding)](wiki/types/flooding.md): 10,482 records
-- [เพลิงไหม้ (Fire / short circuit)](wiki/types/fire.md): 7,290 records
-- [รถเสีย (Vehicle breakdown)](wiki/types/vehicle-breakdown.md): 4,086 records
-- [รถติด (Traffic congestion)](wiki/types/congestion.md): 1,888 records
-- [เหตุสั่นสะเทือน (Vibration / earthquake alert)](wiki/types/vibration.md): 1,309 records
-- [ฝนตก (Rain / heavy rain)](wiki/types/heavy-rain.md): 1,297 records
-- [ระวังเหตุ/สิ่งกีดขวาง (Hazard warning)](wiki/types/hazard-warning.md): 954 records
-- [ประกาศ/กิจกรรม (Announcement / advisory)](wiki/types/announcement.md): 468 records
-- [เบี่ยงจราจร (Traffic diversion)](wiki/types/traffic-diversion.md): 82 records
-- [งานพิธี/กิจกรรม (Ceremony / event)](wiki/types/ceremony-event.md): 72 records
-- [ถนนปิด (Road closure)](wiki/types/road-closure.md): 72 records
-- [การชุมนุม (Assembly / protest)](wiki/types/assembly.md): 43 records
-- [ด่านตรวจ (Checkpoint)](wiki/types/checkpoint.md): 39 records
-- [ก่อสร้าง (Road construction)](wiki/types/road-construction.md): 25 records
-- [ร้องเรียน (Complaint)](wiki/types/complaint.md): 16 records
-- [จิปาถะ (Miscellaneous)](wiki/types/misc.md): 10 records
-- [ลดราคา (Promotion / sale)](wiki/types/promotion.md): 5 records
-- [All types](wiki/types/index.md)
+- [อุบัติเหตุ (Traffic accident)](wiki/datasets/incidents-2026/types/accident.md): 39,874 records
+- [น้ำท่วม (Flooding)](wiki/datasets/incidents-2026/types/flooding.md): 10,482 records
+- [เพลิงไหม้ (Fire / short circuit)](wiki/datasets/incidents-2026/types/fire.md): 7,290 records
+- [รถเสีย (Vehicle breakdown)](wiki/datasets/incidents-2026/types/vehicle-breakdown.md): 4,086 records
+- [รถติด (Traffic congestion)](wiki/datasets/incidents-2026/types/congestion.md): 1,888 records
+- [เหตุสั่นสะเทือน (Vibration / earthquake alert)](wiki/datasets/incidents-2026/types/vibration.md): 1,309 records
+- [ฝนตก (Rain / heavy rain)](wiki/datasets/incidents-2026/types/heavy-rain.md): 1,297 records
+- [ระวังเหตุ/สิ่งกีดขวาง (Hazard warning)](wiki/datasets/incidents-2026/types/hazard-warning.md): 954 records
+- [ประกาศ/กิจกรรม (Announcement / advisory)](wiki/datasets/incidents-2026/types/announcement.md): 468 records
+- [เบี่ยงจราจร (Traffic diversion)](wiki/datasets/incidents-2026/types/traffic-diversion.md): 82 records
+- [งานพิธี/กิจกรรม (Ceremony / event)](wiki/datasets/incidents-2026/types/ceremony-event.md): 72 records
+- [ถนนปิด (Road closure)](wiki/datasets/incidents-2026/types/road-closure.md): 72 records
+- [การชุมนุม (Assembly / protest)](wiki/datasets/incidents-2026/types/assembly.md): 43 records
+- [ด่านตรวจ (Checkpoint)](wiki/datasets/incidents-2026/types/checkpoint.md): 39 records
+- [ก่อสร้าง (Road construction)](wiki/datasets/incidents-2026/types/road-construction.md): 25 records
+- [ร้องเรียน (Complaint)](wiki/datasets/incidents-2026/types/complaint.md): 16 records
+- [จิปาถะ (Miscellaneous)](wiki/datasets/incidents-2026/types/misc.md): 10 records
+- [ลดราคา (Promotion / sale)](wiki/datasets/incidents-2026/types/promotion.md): 5 records
+- [All types](wiki/datasets/incidents-2026/types/index.md)
 
 ## Provinces & months
-- [All provinces](wiki/provinces/index.md)
-- [All months](wiki/months/index.md)
+- [All provinces](wiki/datasets/incidents-2026/provinces/index.md)
+- [All months](wiki/datasets/incidents-2026/months/index.md)
 
 ## Machine-readable data
 - `derived/incidents_clean.parquet` — main table (68,012 rows, one per eid)
 - `derived/incidents_clean.csv.gz` — gzip CSV copy
 - `derived/stats.json` — all aggregates used to build the wiki
 - `ui/data.js` — UI payload (pages, link graph, dashboard aggregates + province GeoJSON for the map); open `ui/index.html` for reader / knowledge graph / dashboard
-
-## ความรู้และแหล่งข้อมูล
-
-- [แหล่งข้อมูล API และองค์กร](wiki/knowledge/index.md)
-
-## หน้าเรื่อง
-
-- [หน้าเรื่องทั้งหมด](wiki/topics/index.md)

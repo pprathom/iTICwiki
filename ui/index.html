@@ -45,6 +45,10 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H10a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H5.5A1.5 1.5 0 0 1 4 16.5v-11Zm16 0A1.5 1.5 0 0 0 18.5 4H14a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h4.5a1.5 1.5 0 0 0 1.5-1.5v-11Z"/></svg>
         <span>เอกสาร</span>
       </button>
+      <button type="button" data-view="graph" title="กราฟความรู้ (Obsidian-style graph)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="6" r="2.2"/><circle cx="18" cy="7" r="2.2"/><circle cx="12" cy="18" r="2.2"/><path d="M7.9 6.6l8.1.6M7.4 7.9l3.6 8.2M16.6 8.7l-3.4 7.4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+        <span>กราฟความรู้</span>
+      </button>
     </nav>
 
     <button type="button" id="searchBtn" class="search-trigger" aria-label="ค้นหา">
@@ -80,7 +84,12 @@
     <section id="docPane" class="doc-pane">
       <div class="doc-toolbar">
         <nav id="breadcrumb" class="breadcrumb" aria-label="breadcrumb"></nav>
-        <div class="doc-toolbar-actions"></div>
+        <div class="doc-toolbar-actions">
+          <button type="button" id="openGraphBtn" class="btn ghost small" title="ดูหน้านี้ในกราฟความรู้">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="6" r="2.2"/><circle cx="18" cy="7" r="2.2"/><circle cx="12" cy="18" r="2.2"/><path d="M7.9 6.6l8.1.6M7.4 7.9l3.6 8.2M16.6 8.7l-3.4 7.4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+            ดูในกราฟ
+          </button>
+        </div>
       </div>
       <article id="doc" class="markdown-body"></article>
     </section>

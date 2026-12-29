@@ -51,3 +51,7 @@ generated: false
 - เพิ่มกรณีศึกษา `wiki/topics/highway-4-km151.md` และ `wiki/topics/flood-sep-oct-2026.md` (ไม่ hardcode ตัวเลขชุดข้อมูล)
 - ปรับ UI: ลบชื่อ/ป้ายเดิมออก, ซ่อนกราฟและแผง context ด้านขวาเป็นค่าเริ่มต้น, footer แสดงผู้ตรวจทาน/แจ้งแก้ไข, ตัด sources/log ออกจาก UI data
 - รัน `python scripts/build_wiki.py` — 136 md files, 68,012 records; 133 reader pages มี reviewer/footer ครบ; ตรวจลิงก์ .md ไม่พบลิงก์เสีย
+
+## 2026-12-29 — UI: เปิดทางเข้ากราฟความรู้อีกครั้ง
+- คืนปุ่ม "กราฟความรู้" ในแถบนำทางหลัก และปุ่ม "ดูในกราฟ" ในหน้าเอกสาร (`ui/index.html`)
+- ตรวจแล้ว: กราฟเต็มแสดง 133 หน้า · 2,328 ลิงก์ และโหมดเฉพาะหน้า (1 hop) ทำงานได้

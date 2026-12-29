@@ -7,7 +7,7 @@ slug: "vehicle-breakdown"
 title_th: "รถเสีย"
 title_en: "Vehicle breakdown"
 records: 4086
-updated: "2026-12-29"
+updated: "2026-12-30"
 source: "data/incidents/event2026.csv"
 reviewer: "ทีม iTIC Wiki"
 ---

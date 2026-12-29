@@ -7,7 +7,7 @@ province_en: "Samut Prakan"
 region_th: "ภาคกลาง"
 slug: "samut-prakan"
 records: 5315
-updated: "2026-12-29"
+updated: "2026-12-30"
 source: "data/incidents/event2026.csv"
 reviewer: "ทีม iTIC Wiki"
 ---

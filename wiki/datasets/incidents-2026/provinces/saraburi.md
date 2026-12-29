@@ -7,7 +7,7 @@ province_en: "Saraburi"
 region_th: "ภาคกลาง"
 slug: "saraburi"
 records: 744
-updated: "2026-12-29"
+updated: "2026-12-30"
 source: "data/incidents/event2026.csv"
 reviewer: "ทีม iTIC Wiki"
 ---

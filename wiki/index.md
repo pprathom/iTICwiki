@@ -2,7 +2,7 @@
 page_type: "index"
 pillar: "hub"
 generated: true
-updated: "2026-12-29"
+updated: "2026-12-30"
 records: 68012
 reviewer: "ทีม iTIC Wiki"
 ---

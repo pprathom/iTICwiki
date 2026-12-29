@@ -3,7 +3,7 @@ page_type: "hotspots"
 pillar: "datasets"
 generated: true
 records: 68012
-updated: "2026-12-29"
+updated: "2026-12-30"
 source: "derived/stats.json"
 reviewer: "ทีม iTIC Wiki"
 ---

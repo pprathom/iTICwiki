@@ -7,7 +7,7 @@ slug: "vibration"
 title_th: "เหตุสั่นสะเทือน"
 title_en: "Vibration / earthquake alert"
 records: 1309
-updated: "2026-12-29"
+updated: "2026-12-30"
 source: "data/incidents/event2026.csv"
 reviewer: "ทีม iTIC Wiki"
 ---

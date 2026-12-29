@@ -3,7 +3,7 @@ page_type: "index"
 pillar: "datasets"
 generated: true
 section: "types"
-updated: "2026-12-29"
+updated: "2026-12-30"
 reviewer: "ทีม iTIC Wiki"
 ---
 

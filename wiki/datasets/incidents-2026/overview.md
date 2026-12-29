@@ -2,7 +2,7 @@
 page_type: "overview"
 pillar: "datasets"
 generated: true
-updated: "2026-12-29"
+updated: "2026-12-30"
 source: "data/incidents/event2026.csv"
 records: 68012
 start: "2026-01-01T00:05:00"

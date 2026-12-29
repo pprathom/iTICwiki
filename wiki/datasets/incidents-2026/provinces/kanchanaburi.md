@@ -7,7 +7,7 @@ province_en: "Kanchanaburi"
 region_th: "ภาคตะวันตก"
 slug: "kanchanaburi"
 records: 1285
-updated: "2026-12-29"
+updated: "2026-12-30"
 source: "data/incidents/event2026.csv"
 reviewer: "ทีม iTIC Wiki"
 ---

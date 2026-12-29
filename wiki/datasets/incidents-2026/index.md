@@ -2,7 +2,7 @@
 page_type: "dataset_index"
 pillar: "datasets"
 generated: true
-updated: "2026-12-29"
+updated: "2026-12-30"
 dataset: "incidents-2026"
 records: 68012
 reviewer: "ทีม iTIC Wiki"

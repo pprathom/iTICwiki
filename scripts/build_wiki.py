@@ -4,7 +4,7 @@
 build_wiki.py — สร้าง "iTIC Wiki" (LLM Wiki) — หน้าชุดข้อมูลรายงานเหตุการณ์และ UI
 
 อ่าน      : data/incidents/event2026.csv  (raw, ไม่แก้ไข)
-สร้าง     : derived/incidents_clean.parquet, derived/stats.json, derived/README.md
+สร้าง     : derived/incidents_clean.parquet, derived/stats.json, derived/geocodes.parquet (+ csv.gz), derived/README.md
             wiki/index.md (หน้าแรก iTIC Wiki), wiki/datasets/incidents-2026/*.md (overview, schema, hotspots, queries, types/, provinces/, months/)
             wiki/sources.md, wiki/log.md, README.md, llms.txt, AGENTS.md, ui/data.js
             (หน้า wiki/about/, wiki/knowledge/, wiki/topics/, wiki/datasets/index.md, wiki/datasets/accidents-api/, wiki/notes/ เขียนมือ ไม่ถูกเขียนทับ)
@@ -33,6 +33,7 @@ warnings.filterwarnings("ignore")
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_INPUT = ROOT / "data" / "incidents" / "event2026.csv"
 GEOJSON = ROOT / "scripts" / "data" / "thailand_provinces.geojson"
+GEOCODE_DIR = ROOT / "scripts" / "data" / "geocodes"  # provinces.csv (77), areas.csv (อำเภอ/ตำบล)
 DERIVED = ROOT / "derived"
 WIKI = ROOT / "wiki"
 DATASET_SLUG = "incidents-2026"
@@ -520,6 +521,66 @@ def assign_provinces(df: pd.DataFrame) -> pd.DataFrame:
     df["region_th"] = df["province_en"].map(lambda x: UNKNOWN_REGION if x == UNKNOWN_EN else PROVINCE_META[x][1])
     df["province_slug"] = df["province_en"].map(lambda x: UNKNOWN_SLUG if x == UNKNOWN_EN else province_slug(x))
     return df
+
+
+def load_geocodes() -> pd.DataFrame:
+    """อ่านตาราง geocode อ้างอิง (จังหวัด/อำเภอ/ตำบล) แล้วคืนเป็นตารางยาว 1 แถว/1 รหัส
+
+    ที่มา: `scripts/data/geocodes/provinces.csv` (77 จังหวัด) และ `areas.csv` (อำเภอ/ตำบล)
+    ตรวจสอบความสอดคล้องกับ PROVINCE_META และกฎ Prefix ของรหัสก่อนสร้าง outputs
+    """
+    prov = pd.read_csv(GEOCODE_DIR / "provinces.csv", dtype=str, encoding="utf-8-sig")
+    areas = pd.read_csv(GEOCODE_DIR / "areas.csv", dtype=str, encoding="utf-8-sig")
+    prov = prov.rename(columns={"Code": "province_code", "Province_TH": "name_th", "Province_EN": "name_en"})
+
+    # -- validation: จังหวัด
+    if len(prov) != 77 or prov["province_code"].nunique() != 77:
+        raise ValueError(f"provinces.csv ต้องมี 77 จังหวัดไม่ซ้ำ (พบ {len(prov)} แถว, {prov['province_code'].nunique()} รหัส)")
+    meta_th = {v[0] for v in PROVINCE_META.values()}
+    if set(prov["name_th"]) != meta_th:
+        raise ValueError("ชื่อจังหวัดใน provinces.csv ไม่ตรงกับ PROVINCE_META ของสคริปต์")
+
+    # -- validation: อำเภอ/ตำบล
+    if set(areas["province_code"]) != set(prov["province_code"]):
+        raise ValueError("รหัสจังหวัดใน areas.csv ไม่ตรงกับ provinces.csv")
+    if not areas.apply(lambda r: r["district_code"].startswith(r["province_code"]), axis=1).all():
+        raise ValueError("district_code บางแถวไม่ขึ้นต้นด้วยรหัสจังหวัด")
+    if not areas.apply(lambda r: r["subdistrict_code"].startswith(r["district_code"]), axis=1).all():
+        raise ValueError("subdistrict_code บางแถวไม่ขึ้นต้นด้วยรหัสอำเภอ")
+    if areas["subdistrict_code"].duplicated().any():
+        raise ValueError("subdistrict_code ซ้ำใน areas.csv")
+    name_map = prov.set_index("province_code")["name_th"].to_dict()
+    if (areas["province_name"] != areas["province_code"].map(name_map)).any():
+        raise ValueError("ชื่อจังหวัดใน areas.csv ไม่ตรงกับ provinces.csv")
+
+    # -- tidy long table: province → district → subdistrict
+    out = pd.concat([
+        prov[["province_code", "name_th", "name_en"]].assign(
+            level="province", code=prov["province_code"], parent_code="",
+            district_code=""),
+        areas[["province_code", "district_code", "district_name"]].drop_duplicates(
+            "district_code").assign(
+            level="district", code=lambda d: d["district_code"],
+            parent_code=lambda d: d["province_code"], district_code=lambda d: d["district_code"],
+            name_th=lambda d: d["district_name"], name_en=""),
+        areas[["province_code", "province_name", "district_code", "subdistrict_code", "subdistrict_name"]].assign(
+            level="subdistrict", code=lambda d: d["subdistrict_code"],
+            parent_code=lambda d: d["district_code"], district_code=lambda d: d["district_code"],
+            name_th=lambda d: d["subdistrict_name"], name_en=""),
+    ], ignore_index=True)
+    out["province_name"] = out["province_code"].map(name_map)
+    out = out[["level", "code", "name_th", "name_en", "parent_code",
+               "province_code", "province_name", "district_code"]]
+    for c in ["code", "parent_code", "province_code", "district_code"]:
+        out[c] = out[c].fillna("")
+    # รหัสมาตรฐาน: จังหวัด 2 หลัก / อำเภอ 4 หลัก / ตำบล 6 หลัก
+    expect = {"province": 2, "district": 4, "subdistrict": 6}
+    bad = out[out.apply(lambda r: len(r["code"]) != expect[r["level"]], axis=1)]
+    if len(bad):
+        raise ValueError(f"รหัส geocode ยาวผิดรูปแบบ {len(bad)} แถว (เช่น {bad.iloc[0]['level']}={bad.iloc[0]['code']})")
+    counts = out["level"].value_counts()
+    assert counts.get("province", 0) == 77, counts
+    return out.reset_index(drop=True)
 
 
 def prepare(input_path: Path) -> tuple[pd.DataFrame, dict]:
@@ -1123,6 +1184,7 @@ def write_overview(df: pd.DataFrame, stats: dict) -> None:
 
 def write_schema_page(stats: dict) -> None:
     total = stats["meta"]["records"]
+    gc = stats["meta"]["geocodes"]
     trows = []
     for code, m in sorted(TYPE_META.items()):
         t = next(x for x in stats["by_type"] if x["code"] == code)
@@ -1175,7 +1237,19 @@ def write_schema_page(stats: dict) -> None:
         "4. แปลง `start`/`stop` เป็น datetime, คำนวณ `duration_min`, `stop_is_default`, `is_update`, `passability`\n"
         "5. จับคู่จังหวัดจากพิกัดด้วย GeoJSON (`scripts/data/thailand_provinces.geojson`, ที่มา apisit/thailand.json)\n"
         "6. สร้าง `month`, `hour`, `weekday_th`, `title_place`, `hotspot`\n",
-        "\n## 5) ข้อจำกัดสำคัญ\n",
+        "\n## 5) รหัส geocode (จังหวัด/อำเภอ/ตำบล)\n",
+        "ตารางอ้างอิงรหัสพื้นที่ไทยเก็บที่ `scripts/data/geocodes/` (`provinces.csv` + `areas.csv`) build ออกมาเป็น `derived/geocodes.parquet` และ `derived/geocodes.csv.gz` — ตารางยาว 1 แถว/1 รหัส "
+        "คอลัมน์: `level`, `code`, `name_th`, `name_en`, `parent_code`, `province_code`, `province_name`, `district_code`\n",
+        md_table(["level", "จำนวน",  "รูปแบบ `code`", "`parent_code`"], [
+            ["`province`", fmt(gc["provinces"]), "2 หลัก (เช่น `10` = กรุงเทพมหานคร)", "—"],
+            ["`district`", fmt(gc["districts"]), "4 หลัก = รหัสจังหวัด + 2 หลัก (เช่น `1001` = พระนคร)", "รหัสจังหวัด"],
+            ["`subdistrict`", fmt(gc["subdistricts"]), "6 หลัก = รหัสอำเภอ + 2 หลัก (เช่น `100101` = พระบรมมหาราชวัง)", "รหัสอำเภอ"],
+        ]),
+        "\n- ใช้ join กับชุดข้อมูลอื่นที่มีรหัสพื้นที่ หรือผูกกับ records ด้วยชื่อจังหวัด เช่น "
+        "`... FROM derived/incidents_clean.parquet i JOIN derived/geocodes.parquet g ON g.level = 'province' AND g.name_th = i.province_th` (ดูตัวอย่างใน [queries.md](queries.md))\n"
+        "- ชุดข้อมูลรายงานเหตุการณ์ 2569 **ไม่มีฟิลด์อำเภอ/ตำบล** — จึงผูกกับ records ได้เฉพาะระดับจังหวัด (ด้วยชื่อ ไม่ใช่รหัส) ส่วนการกำหนดจังหวัดของ records มาจากพิกัดตามข้อ 4\n"
+        "- ต้นทาง `scripts/data/geocodes/*.csv` เป็นตารางรหัส/ชื่อทางการ (ไม่มี PII) — สคริปต์ตรวจสอบความครบ 77 จังหวัด, ความตรงกับ `PROVINCE_META` และกฎ prefix ของรหัสทุกครั้งตอน build\n",
+        "\n## 6) ข้อจำกัดสำคัญ\n",
         "- " + LIMITATIONS_LINK.format(href="overview.md") + "\n"
         "\n- [กลับไปภาพรวมชุดข้อมูล](overview.md) | [คู่มือ Query](queries.md) | [ชุดข้อมูลรายงานเหตุการณ์ 2569](index.md) | [หน้าแรกของวิกิ](../../index.md)\n",
     ]
@@ -1186,6 +1260,7 @@ def write_schema_page(stats: dict) -> None:
 
 
 def write_queries_page(stats: dict) -> None:
+    gc = stats["meta"]["geocodes"]
     text = f"""---
 page_type: query_cookbook
 pillar: "datasets"
@@ -1272,6 +1347,28 @@ GROUP BY ALL
 ORDER BY n DESC;
 ```
 
+## รหัส geocode (จังหวัด/อำเภอ/ตำบล)
+
+ตาราง geocode อ้างอิง (`derived/geocodes.parquet`) เป็นตารางยาว 1 แถว/1 รหัส — ระดับ `province` ({fmt(gc['provinces'])} รหัส), `district` ({fmt(gc['districts'])}), `subdistrict` ({fmt(gc['subdistricts'])}); join กับ records ได้ด้วยชื่อจังหวัด (records ไม่มีฟิลด์อำเภอ/ตำบล)
+
+```sql
+-- 11) ผูก province_code geocode กับรายการเหตุการณ์ (ระดับจังหวัด)
+SELECT g.province_code, i.province_th, count(*) AS n
+FROM read_parquet('derived/incidents_clean.parquet') i
+JOIN read_parquet('derived/geocodes.parquet') g
+  ON g.level = 'province' AND g.name_th = i.province_th
+GROUP BY ALL
+ORDER BY n DESC
+LIMIT 10;
+
+-- 12) รหัสตำบลในจังหวัดที่มีรายงานมากที่สุด (ตัวอย่างการใช้ตารางอ้างอิง)
+SELECT code, name_th, province_name
+FROM read_parquet('derived/geocodes.parquet')
+WHERE level = 'subdistrict' AND province_code = '10'
+ORDER BY code
+LIMIT 20;
+```
+
 ## Python (pandas / pyarrow)
 
 ```python
@@ -1286,6 +1383,12 @@ print(df[(df["type"] == 6) & (df["passability"] == "ผ่านไม่ได�
 # กรองช่วงเวลาและพื้นที่
 sub = df[(df["start"] >= "2026-09-01") & (df["start"] < "2026-10-01") & (df["province_en"] == "Bangkok Metropolis")]
 print(len(sub), sub["hotspot"].value_counts().head(10))
+
+# ผูกกับรหัส geocode (ระดับจังหวัด)
+gc = pd.read_parquet("derived/geocodes.parquet")
+gc[gc["level"] == "province"][["code", "name_th", "name_en"]].head()   # 77 จังหวัด
+merged = df.merge(gc[gc["level"] == "province"], left_on="province_th", right_on="name_th", how="left")
+print(merged["code"].isna().sum())        # records ที่จับคู่จังหวัดไม่ได้ (Unknown)
 ```
 
 ## ไฟล์ที่ใช้ได้
@@ -1293,6 +1396,7 @@ print(len(sub), sub["hotspot"].value_counts().head(10))
 - `derived/incidents_clean.parquet` — ตารางหลักหนึ่งแถวต่อ `eid` (ดูฟิลด์ใน [Schema / นิยามข้อมูล](schema.md))
 - `derived/stats.json` — ค่าสรุปทั้งหมดที่ใช้สร้างวิกิ (`by_type`, `by_province`, `by_month`, `by_hour`, `top_hotspots`, `top_days`, `quality` ฯลฯ)
 - `derived/incidents_clean.csv.gz` — สำเนา CSV แบบ gzip สำหรับเครื่องมือที่ไม่รองรับ Parquet
+- `derived/geocodes.parquet` / `derived/geocodes.csv.gz` — ตารางรหัส geocode จังหวัด/อำเภอ/ตำบล (ดูหัวข้อ geocode ใน [Schema / นิยามข้อมูล](schema.md))
 
 ## ข้อควรระวังเวลาตีความผลลัพธ์
 
@@ -1308,6 +1412,8 @@ def write_sources_page(stats: dict, input_path: Path) -> None:
     parquet = DERIVED / "incidents_clean.parquet"
     csv_gz = DERIVED / "incidents_clean.csv.gz"
     stats_json = DERIVED / "stats.json"
+    gc_parquet = DERIVED / "geocodes.parquet"
+    gc_csv_gz = DERIVED / "geocodes.csv.gz"
     def info(p: Path):
         if not p.exists():
             return ["—", "—", "—"]
@@ -1329,12 +1435,14 @@ def write_sources_page(stats: dict, input_path: Path) -> None:
             ["วันที่ build", meta["generated_on"]],
         ]),
         "\n## ไฟล์ที่สร้าง (derived)\n",
-        md_table(["ไฟล์", "ขนาด", "SHA-256 (16 ตัวแรก)"], [info(parquet), info(csv_gz), info(stats_json)]),
+        md_table(["ไฟล์", "ขนาด", "SHA-256 (16 ตัวแรก)"], [info(parquet), info(csv_gz), info(stats_json), info(gc_parquet), info(gc_csv_gz)]),
         "\n- `derived/incidents_clean.parquet` — ตารางหลัก {n} แถว (1 แถว/1 eid) ดู schema ที่ [schema.md](datasets/incidents-2026/schema.md)\n"
         "- `derived/incidents_clean.csv.gz` — สำเนา CSV แบบ gzip\n"
-        "- `derived/stats.json` — ค่าสรุปทั้งหมดที่ใช้สร้างหน้า wiki\n".format(n=fmt(meta["records"])),
+        "- `derived/stats.json` — ค่าสรุปทั้งหมดที่ใช้สร้างหน้า wiki\n"
+        "- `derived/geocodes.parquet` / `geocodes.csv.gz` — ตาราง geocode อ้างอิง จังหวัด/อำเภอ/ตำบล (ดูหัวข้อ geocode ใน [schema.md](datasets/incidents-2026/schema.md))\n".format(n=fmt(meta["records"])),
         "\n## แหล่งอ้างอิงภายนอก\n",
         "- ขอบเขตจังหวัดไทย (GeoJSON แบบ simplified 77 จังหวัด): `apisit/thailand.json` → `thailandWithName.json` (คัดลอกไว้ที่ `scripts/data/thailand_provinces.geojson`) ใช้เฉพาะการจับคู่พิกัด→จังหวัด\n",
+        "- รหัส geocode จังหวัด/อำเภอ/ตำบล: `scripts/data/geocodes/provinces.csv` + `areas.csv` (ตารางรหัส/ชื่อทางการ ไม่มี PII) ใช้เป็นตารางอ้างอิง ไม่ได้ผูกกับ records โดยตรง\n",
         "- ชื่อประเภทเหตุการณ์และ hotspot: อนุมานจากข้อความในชุดข้อมูลเอง ไม่มีแหล่งภายนอก\n",
         "\n## วิธีสร้างใหม่\n",
         "```bash\npython scripts/build_wiki.py\n# หรือระบุไฟล์อื่น\npython scripts/build_wiki.py --input data/incidents/event2026.csv\n```\n",
@@ -1440,12 +1548,13 @@ def write_log(stats: dict) -> None:
              f"- input: `{meta['input_path']}` (sha256 `{meta['source_sha256'][:16]}…`, {fmt(meta['source_bytes'])} bytes)\n"
              f"- raw rows: {fmt(meta['raw_rows'])} → records after dedupe: {fmt(meta['records'])} (exact dup {fmt(meta['exact_duplicate_rows'])}, conflicting eids {fmt(meta['conflicting_eids'])})\n"
              f"- coverage: {meta['first_start']} → {meta['last_start']}; {meta['n_types']} types, {meta['n_provinces']} provinces (+{fmt(stats['quality']['unknown_province_records'])} unknown), {meta['n_contributors']} contributors\n"
-             f"- generated: {page_count} wiki pages (dataset pages under wiki/datasets/{DATASET_SLUG}/) + derived/incidents_clean.parquet, derived/stats.json, derived/incidents_clean.csv.gz\n\n")
+             f"- generated: {page_count} wiki pages (dataset pages under wiki/datasets/{DATASET_SLUG}/) + derived/incidents_clean.parquet, derived/stats.json, derived/incidents_clean.csv.gz, derived/geocodes.parquet\n\n")
     write_text(log, existing + entry)
 
 
 def write_derived_readme(stats: dict) -> None:
     meta = stats["meta"]
+    gc = meta["geocodes"]
     text = f"""# derived/ — ข้อมูลที่ทำความสะอาดแล้ว
 
 สร้างโดย `scripts/build_wiki.py` (ห้ามแก้มือ) — build วันที่ {TODAY}
@@ -1455,6 +1564,8 @@ def write_derived_readme(stats: dict) -> None:
 | `incidents_clean.parquet` | ตารางหลัก {fmt(meta['records'])} แถว (1 แถว/1 `eid`) พร้อมคอลัมน์คำนวณ (`province_th`, `region_th`, `month`, `hour`, `hotspot`, `duration_min`, `passability`, ...) |
 | `incidents_clean.csv.gz` | สำเนา CSV แบบ gzip (UTF-8) ของตารางเดียวกัน |
 | `stats.json` | ค่าสรุปทั้งหมด: `meta`, `quality`, `by_type`, `by_province`, `by_region`, `by_month`, `by_hour`, `by_weekday`, `top_hotspots`, `top_days`, `by_contributor` |
+| `geocodes.parquet` | ตาราง geocode อ้างอิง จังหวัด/อำเภอ/ตำบล ({fmt(gc['provinces'])}/{fmt(gc['districts'])}/{fmt(gc['subdistricts'])} รหัส) คอลัมน์ `level`, `code`, `name_th`, `name_en`, `parent_code`, `province_code`, `province_name`, `district_code` |
+| `geocodes.csv.gz` | สำเนา CSV แบบ gzip ของตาราง geocode |
 
 ต้นทาง: `{meta['input_path']}` (sha256 `{meta['source_sha256']}`)
 
@@ -1496,6 +1607,8 @@ def write_llms_txt(stats: dict) -> None:
 - `derived/incidents_clean.parquet` — main table ({meta['records']:,} rows, one per eid)
 - `derived/incidents_clean.csv.gz` — gzip CSV copy
 - `derived/stats.json` — all aggregates used to build the wiki
+- `derived/geocodes.parquet` — geocode reference table ({meta['geocodes']['rows']:,} rows: {meta['geocodes']['provinces']:,} provinces, {meta['geocodes']['districts']:,} districts, {meta['geocodes']['subdistricts']:,} subdistricts; columns: level, code, name_th, name_en, parent_code, province_code, province_name, district_code)
+- `derived/geocodes.csv.gz` — gzip CSV copy of the geocode table
 - `ui/data.js` — UI payload (pages, link graph, dashboard aggregates + province GeoJSON for the map); open `ui/index.html` for reader / knowledge graph / dashboard
 """
     write_text(ROOT / "llms.txt", text)
@@ -1512,7 +1625,8 @@ def write_agents_md(stats: dict) -> None:
 - `data/incidents/event2026.csv` — raw source (symlink; ห้ามแก้/ย้าย) build ล่าสุด: {meta['generated_on']}, {meta['records']:,} records
 - `scripts/build_wiki.py` — ETL + generator (pandas, geopandas, pyarrow) เขียนหน้าชุดข้อมูล + `ui/data.js` + `README.md`, `llms.txt`, `AGENTS.md`
 - `scripts/data/thailand_provinces.geojson` — ขอบเขตจังหวัด simplified (apisit/thailand.json)
-- `derived/` — parquet หลัก, csv.gz, stats.json, README.md (ไม่ commit)
+- `scripts/data/geocodes/` — ตาราง geocode อ้างอิง: `provinces.csv` (77 จังหวัด) + `areas.csv` (อำเภอ/ตำบล) — ไม่มี PII, commit ได้; build ตรวจ prefix รหัส + ความตรงกับ `PROVINCE_META` ทุกครั้ง
+- `derived/` — parquet หลัก, csv.gz, stats.json, geocodes (parquet/csv.gz), README.md (ไม่ commit)
 - `wiki/` — 4 เสาหลัก:
   - `index.md` (generated) — หน้าแรก iTIC Wiki
   - `about/` — iTIC คืออะไร, วิธีใช้ (`guide.md`), คำศัพท์ (`glossary.md`), องค์กร (`organization.md`) — เขียนมือ, `pillar: about`
@@ -1542,7 +1656,7 @@ python scripts/build_wiki.py                       # ใช้ค่าเริ
 python scripts/build_wiki.py --input path/to.csv   # ระบุไฟล์เอง
 ```
 - สคริปต์เขียนทับหน้า generated (`wiki/index.md`, `wiki/datasets/incidents-2026/**`, `wiki/sources.md`), `derived/`, `ui/data.js`, `README.md`, `llms.txt`, `AGENTS.md` และเพิ่มบันทึกใน `wiki/log.md`; **ไม่แตะ** หน้าเขียนมือและไฟล์ static `ui/index.html`, `ui/app.js`, `ui/styles.css`
-- `derived/incidents_clean.parquet` — ตารางหลัก 1 แถว/1 `eid` พร้อมคอลัมน์คำนวณ; `derived/incidents_clean.csv.gz` — สำเนา CSV gzip; `derived/stats.json` — ค่าสรุปทั้งหมด
+- `derived/incidents_clean.parquet` — ตารางหลัก 1 แถว/1 `eid` พร้อมคอลัมน์คำนวณ; `derived/incidents_clean.csv.gz` — สำเนา CSV gzip; `derived/stats.json` — ค่าสรุปทั้งหมด; `derived/geocodes.parquet` + `.csv.gz` — ตารางรหัส geocode จังหวัด/อำเภอ/ตำบล (ตารางอ้างอิงจาก `scripts/data/geocodes/`)
 - ตัวเลขเฉพาะเจาะจงให้ query parquet (DuckDB/pandas) ตามตัวอย่างใน `wiki/datasets/incidents-2026/queries.md` แทนการบวกมือ
 - UI อยู่ที่ `ui/index.html`, `ui/app.js`, `ui/styles.css` (static แก้มือได้) และอ่าน `ui/data.js` (generated; ห้ามแก้มือ)
 
@@ -1618,6 +1732,7 @@ def write_readme(stats: dict) -> None:
 data/incidents/event2026.csv          # raw (symlink) — ห้ามแก้
 scripts/build_wiki.py                 # ETL + dataset pages + ui/data.js
 scripts/data/thailand_provinces.geojson
+scripts/data/geocodes/                    # provinces.csv (77 จังหวัด) + areas.csv (อำเภอ/ตำบล) — ตารางอ้างอิง ไม่มี PII
 ui/
   index.html styles.css app.js        # static UI (reader + Obsidian-like graph + dashboard)
   vendor/                             # d3.min.js, marked.min.js, echarts.min.js (bundled)
@@ -1626,6 +1741,7 @@ derived/
   incidents_clean.parquet             # ตารางหลัก {meta['records']:,} แถว
   incidents_clean.csv.gz
   stats.json                          # ค่าสรุปทั้งหมด
+  geocodes.parquet  geocodes.csv.gz   # ตารางรหัส geocode จังหวัด/อำเภอ/ตำบล
   README.md
 wiki/
   index.md                            # หน้าแรก iTIC Wiki (generated)
@@ -1659,7 +1775,7 @@ python scripts/build_wiki.py --input data/incidents/event2026.csv
 6. ตัวเลขจากชุดข้อมูลคนละชุด (เช่น event2026 กับ Accidents API หรือ HAIMS) ห้ามนำมาบวกกัน
 
 ## ข้อมูลเชิงเครื่อง การ build และการ commit
-- ไฟล์วิเคราะห์: `derived/incidents_clean.parquet` (1 แถว/1 `eid`), `derived/incidents_clean.csv.gz`, `derived/stats.json` (ไม่ commit)
+- ไฟล์วิเคราะห์: `derived/incidents_clean.parquet` (1 แถว/1 `eid`), `derived/incidents_clean.csv.gz`, `derived/stats.json`, `derived/geocodes.parquet` + `.csv.gz` (ตารางรหัส จังหวัด/อำเภอ/ตำบล จาก `scripts/data/geocodes/`) — ทั้งหมดไม่ commit
 - ตัวเลขเฉพาะเจาะจง: query parquet ด้วย DuckDB/pandas ตาม [wiki/datasets/incidents-2026/queries.md](wiki/datasets/incidents-2026/queries.md) แทนการบวกมือ
 - สร้างใหม่: `python scripts/build_wiki.py` หรือ `python scripts/build_wiki.py --input path/to.csv` (เขียนทับหน้า generated, `derived/`, `ui/data.js`, `README.md`, `llms.txt`, `AGENTS.md` และเพิ่ม `wiki/log.md`)
 - **ห้าม commit** `data/incidents/*.csv` หรือ `derived/` — มีอีเมลผู้รายงาน (PII) และไฟล์ใหญ่ `.gitignore` ตัดไว้แล้ว; ข้อมูลภายในที่ยังไม่เผยแพร่เก็บใน `private/` (ignored)
@@ -2007,6 +2123,16 @@ def main() -> int:
     df, raw_meta = prepare(input_path)
     stats = build_stats(df, raw_meta, input_path)
 
+    # geocode reference (จังหวัด/อำเภอ/ตำบล) — validate + derived outputs
+    geocodes = load_geocodes()
+    stats["meta"]["geocodes"] = {
+        "source": "scripts/data/geocodes/{provinces,areas}.csv",
+        "provinces": int((geocodes["level"] == "province").sum()),
+        "districts": int((geocodes["level"] == "district").sum()),
+        "subdistricts": int((geocodes["level"] == "subdistrict").sum()),
+        "rows": int(len(geocodes)),
+    }
+
     # derived outputs
     DERIVED.mkdir(parents=True, exist_ok=True)
     out_cols = [
@@ -2021,6 +2147,8 @@ def main() -> int:
     out_df = df[out_cols].copy()
     out_df.to_parquet(DERIVED / "incidents_clean.parquet", index=False)
     out_df.to_csv(DERIVED / "incidents_clean.csv.gz", index=False, encoding="utf-8", compression="gzip")
+    geocodes.to_parquet(DERIVED / "geocodes.parquet", index=False)
+    geocodes.to_csv(DERIVED / "geocodes.csv.gz", index=False, encoding="utf-8", compression="gzip")
     write_text(DERIVED / "stats.json", json.dumps(stats, ensure_ascii=False, indent=2))
 
     # wiki outputs

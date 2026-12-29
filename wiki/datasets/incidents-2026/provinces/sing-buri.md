@@ -7,7 +7,7 @@ province_en: "Sing Buri"
 region_th: "ภาคกลาง"
 slug: "sing-buri"
 records: 55
-updated: "2026-12-29"
+updated: "2026-12-30"
 source: "data/incidents/event2026.csv"
 reviewer: "ทีม iTIC Wiki"
 ---

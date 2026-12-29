@@ -7,7 +7,7 @@ province_en: "Kamphaeng Phet"
 region_th: "ภาคเหนือ"
 slug: "kamphaeng-phet"
 records: 193
-updated: "2026-12-29"
+updated: "2026-12-30"
 source: "data/incidents/event2026.csv"
 reviewer: "ทีม iTIC Wiki"
 ---

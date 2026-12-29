@@ -7,7 +7,7 @@ province_en: "Roi Et"
 region_th: "ภาคตะวันออกเฉียงเหนือ"
 slug: "roi-et"
 records: 126
-updated: "2026-12-29"
+updated: "2026-12-30"
 source: "data/incidents/event2026.csv"
 reviewer: "ทีม iTIC Wiki"
 ---

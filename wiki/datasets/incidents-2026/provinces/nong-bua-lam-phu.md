@@ -7,7 +7,7 @@ province_en: "Nong Bua Lam Phu"
 region_th: "ภาคตะวันออกเฉียงเหนือ"
 slug: "nong-bua-lam-phu"
 records: 111
-updated: "2026-12-29"
+updated: "2026-12-30"
 source: "data/incidents/event2026.csv"
 reviewer: "ทีม iTIC Wiki"
 ---

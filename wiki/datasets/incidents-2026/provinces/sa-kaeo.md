@@ -7,7 +7,7 @@ province_en: "Sa Kaeo"
 region_th: "ภาคตะวันออก"
 slug: "sa-kaeo"
 records: 249
-updated: "2026-12-29"
+updated: "2026-12-30"
 source: "data/incidents/event2026.csv"
 reviewer: "ทีม iTIC Wiki"
 ---

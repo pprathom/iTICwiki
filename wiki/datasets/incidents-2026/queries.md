@@ -2,7 +2,7 @@
 page_type: query_cookbook
 pillar: "datasets"
 generated: true
-updated: 2026-12-29
+updated: 2026-12-30
 reviewer: "ทีม iTIC Wiki"
 ---
 
@@ -84,6 +84,28 @@ GROUP BY ALL
 ORDER BY n DESC;
 ```
 
+## รหัส geocode (จังหวัด/อำเภอ/ตำบล)
+
+ตาราง geocode อ้างอิง (`derived/geocodes.parquet`) เป็นตารางยาว 1 แถว/1 รหัส — ระดับ `province` (77 รหัส), `district` (928), `subdistrict` (7,436); join กับ records ได้ด้วยชื่อจังหวัด (records ไม่มีฟิลด์อำเภอ/ตำบล)
+
+```sql
+-- 11) ผูก province_code geocode กับรายการเหตุการณ์ (ระดับจังหวัด)
+SELECT g.province_code, i.province_th, count(*) AS n
+FROM read_parquet('derived/incidents_clean.parquet') i
+JOIN read_parquet('derived/geocodes.parquet') g
+  ON g.level = 'province' AND g.name_th = i.province_th
+GROUP BY ALL
+ORDER BY n DESC
+LIMIT 10;
+
+-- 12) รหัสตำบลในจังหวัดที่มีรายงานมากที่สุด (ตัวอย่างการใช้ตารางอ้างอิง)
+SELECT code, name_th, province_name
+FROM read_parquet('derived/geocodes.parquet')
+WHERE level = 'subdistrict' AND province_code = '10'
+ORDER BY code
+LIMIT 20;
+```
+
 ## Python (pandas / pyarrow)
 
 ```python
@@ -98,6 +120,12 @@ print(df[(df["type"] == 6) & (df["passability"] == "ผ่านไม่ได�
 # กรองช่วงเวลาและพื้นที่
 sub = df[(df["start"] >= "2026-09-01") & (df["start"] < "2026-10-01") & (df["province_en"] == "Bangkok Metropolis")]
 print(len(sub), sub["hotspot"].value_counts().head(10))
+
+# ผูกกับรหัส geocode (ระดับจังหวัด)
+gc = pd.read_parquet("derived/geocodes.parquet")
+gc[gc["level"] == "province"][["code", "name_th", "name_en"]].head()   # 77 จังหวัด
+merged = df.merge(gc[gc["level"] == "province"], left_on="province_th", right_on="name_th", how="left")
+print(merged["code"].isna().sum())        # records ที่จับคู่จังหวัดไม่ได้ (Unknown)
 ```
 
 ## ไฟล์ที่ใช้ได้
@@ -105,6 +133,7 @@ print(len(sub), sub["hotspot"].value_counts().head(10))
 - `derived/incidents_clean.parquet` — ตารางหลักหนึ่งแถวต่อ `eid` (ดูฟิลด์ใน [Schema / นิยามข้อมูล](schema.md))
 - `derived/stats.json` — ค่าสรุปทั้งหมดที่ใช้สร้างวิกิ (`by_type`, `by_province`, `by_month`, `by_hour`, `top_hotspots`, `top_days`, `quality` ฯลฯ)
 - `derived/incidents_clean.csv.gz` — สำเนา CSV แบบ gzip สำหรับเครื่องมือที่ไม่รองรับ Parquet
+- `derived/geocodes.parquet` / `derived/geocodes.csv.gz` — ตารางรหัส geocode จังหวัด/อำเภอ/ตำบล (ดูหัวข้อ geocode ใน [Schema / นิยามข้อมูล](schema.md))
 
 ## ข้อควรระวังเวลาตีความผลลัพธ์
 

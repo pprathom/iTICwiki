@@ -7,7 +7,7 @@ province_en: "Nonthaburi"
 region_th: "ภาคกลาง"
 slug: "nonthaburi"
 records: 1732
-updated: "2026-12-29"
+updated: "2026-12-30"
 source: "data/incidents/event2026.csv"
 reviewer: "ทีม iTIC Wiki"
 ---

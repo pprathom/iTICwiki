@@ -7,7 +7,7 @@ slug: "ceremony-event"
 title_th: "งานพิธี/กิจกรรม"
 title_en: "Ceremony / event"
 records: 72
-updated: "2026-12-29"
+updated: "2026-12-30"
 source: "data/incidents/event2026.csv"
 reviewer: "ทีม iTIC Wiki"
 ---

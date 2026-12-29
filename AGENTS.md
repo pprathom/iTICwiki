@@ -4,10 +4,11 @@
 **หน้าเขียนมือ** (about, knowledge, topics, datasets/index.md, datasets/accidents-api, notes) แก้ได้โดยตรง — **หน้าชุดข้อมูลรายงานเหตุการณ์ (generated) และ ui/data.js ห้ามแก้มือ** ให้แก้ `scripts/build_wiki.py` แล้วรันใหม่
 
 ## โครงสร้าง
-- `data/incidents/event2026.csv` — raw source (symlink; ห้ามแก้/ย้าย) build ล่าสุด: 2026-12-29, 68,012 records
+- `data/incidents/event2026.csv` — raw source (symlink; ห้ามแก้/ย้าย) build ล่าสุด: 2026-12-30, 68,012 records
 - `scripts/build_wiki.py` — ETL + generator (pandas, geopandas, pyarrow) เขียนหน้าชุดข้อมูล + `ui/data.js` + `README.md`, `llms.txt`, `AGENTS.md`
 - `scripts/data/thailand_provinces.geojson` — ขอบเขตจังหวัด simplified (apisit/thailand.json)
-- `derived/` — parquet หลัก, csv.gz, stats.json, README.md (ไม่ commit)
+- `scripts/data/geocodes/` — ตาราง geocode อ้างอิง: `provinces.csv` (77 จังหวัด) + `areas.csv` (อำเภอ/ตำบล) — ไม่มี PII, commit ได้; build ตรวจ prefix รหัส + ความตรงกับ `PROVINCE_META` ทุกครั้ง
+- `derived/` — parquet หลัก, csv.gz, stats.json, geocodes (parquet/csv.gz), README.md (ไม่ commit)
 - `wiki/` — 4 เสาหลัก:
   - `index.md` (generated) — หน้าแรก iTIC Wiki
   - `about/` — iTIC คืออะไร, วิธีใช้ (`guide.md`), คำศัพท์ (`glossary.md`), องค์กร (`organization.md`) — เขียนมือ, `pillar: about`
@@ -37,7 +38,7 @@ python scripts/build_wiki.py                       # ใช้ค่าเริ
 python scripts/build_wiki.py --input path/to.csv   # ระบุไฟล์เอง
 ```
 - สคริปต์เขียนทับหน้า generated (`wiki/index.md`, `wiki/datasets/incidents-2026/**`, `wiki/sources.md`), `derived/`, `ui/data.js`, `README.md`, `llms.txt`, `AGENTS.md` และเพิ่มบันทึกใน `wiki/log.md`; **ไม่แตะ** หน้าเขียนมือและไฟล์ static `ui/index.html`, `ui/app.js`, `ui/styles.css`
-- `derived/incidents_clean.parquet` — ตารางหลัก 1 แถว/1 `eid` พร้อมคอลัมน์คำนวณ; `derived/incidents_clean.csv.gz` — สำเนา CSV gzip; `derived/stats.json` — ค่าสรุปทั้งหมด
+- `derived/incidents_clean.parquet` — ตารางหลัก 1 แถว/1 `eid` พร้อมคอลัมน์คำนวณ; `derived/incidents_clean.csv.gz` — สำเนา CSV gzip; `derived/stats.json` — ค่าสรุปทั้งหมด; `derived/geocodes.parquet` + `.csv.gz` — ตารางรหัส geocode จังหวัด/อำเภอ/ตำบล (ตารางอ้างอิงจาก `scripts/data/geocodes/`)
 - ตัวเลขเฉพาะเจาะจงให้ query parquet (DuckDB/pandas) ตามตัวอย่างใน `wiki/datasets/incidents-2026/queries.md` แทนการบวกมือ
 - UI อยู่ที่ `ui/index.html`, `ui/app.js`, `ui/styles.css` (static แก้มือได้) และอ่าน `ui/data.js` (generated; ห้ามแก้มือ)
 

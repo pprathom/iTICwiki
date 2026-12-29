@@ -7,7 +7,7 @@ province_en: "Chai Nat"
 region_th: "ภาคกลาง"
 slug: "chai-nat"
 records: 112
-updated: "2026-12-29"
+updated: "2026-12-30"
 source: "data/incidents/event2026.csv"
 reviewer: "ทีม iTIC Wiki"
 ---

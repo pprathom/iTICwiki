@@ -67,3 +67,15 @@ generated: false
 ## 2026-12-29 — knowledge: ThaiRAP online map & ViDA data
 - เพิ่มลิงก์แผนที่ `https://thairap.netlify.app/` และสรุปข้อมูลจากไฟล์แนบ `vida_star_ratings_all.json` (ViDA API / ThaiRAP broker) ใน `wiki/knowledge/thairap.md`
 - เพิ่มตารางการกระจายระดับดาวรถยนต์ 321,647 จุด จาก 14 ชุดข้อมูล (ปี 2016–2025) พร้อมข้อจำกัดเรื่องจำนวนจุดไม่ใช่ระยะทาง ข้อมูลซ้ำข้ามปี และมีเฉพาะดาวรถยนต์
+## 2026-12-30 — build wiki
+- build signature: 2026-12-30 | sha256:9ed1417ce7a0 | records:68012
+- input: `data/incidents/event2026.csv` (sha256 `9ed1417ce7a06531…`, 54,901,868 bytes)
+- raw rows: 72,501 → records after dedupe: 68,012 (exact dup 4,477, conflicting eids 12)
+- coverage: 2026-01-01T00:05:00 → 2026-11-30T23:53:00; 18 types, 77 provinces (+123 unknown), 172 contributors
+- generated: 137 wiki pages (dataset pages under wiki/datasets/incidents-2026/) + derived/incidents_clean.parquet, derived/stats.json, derived/incidents_clean.csv.gz, derived/geocodes.parquet
+
+## 2026-12-30 — datasets: geocode reference (จังหวัด/อำเภอ/ตำบล)
+- เพิ่มตาราง geocode อ้างอิง: คัดลอก `provinces.csv` (77 จังหวัด) และ `areas.csv` (928 อำเภอ / 7,436 ตำบล) ไว้ที่ `scripts/data/geocodes/` (ตารางรหัส/ชื่อทางการ ไม่มี PII — commit ได้)
+- `scripts/build_wiki.py` โหลดและตรวจสอบ (ครบ 77 จังหวัด, ตรงกับ `PROVINCE_META`, prefix รหัส 2/4/6 หลัก) แล้วเขียน `derived/geocodes.parquet` + `derived/geocodes.csv.gz` (ตารางยาว 8,441 แถว: level, code, name_th, name_en, parent_code, province_code, province_name, district_code)
+- เพิ่มหัวข้อ "5) รหัส geocode" ใน `wiki/datasets/incidents-2026/schema.md`, ตัวอย่าง query 11–12 ใน `queries.md` และรายการไฟล์ใน `sources.md`, `derived/README.md`, `README.md`, `llms.txt`, `AGENTS.md`
+- ข้อจำกัด: ชุดรายงานเหตุการณ์ 2569 ไม่มีฟิลด์อำเภอ/ตำบล จึงผูกกับ records ได้เฉพาะระดับจังหวัด (ด้วยชื่อ `province_th`) — 123 รายการที่จับคู่ไม่ได้คือ records ที่ระบุจังหวัดไม่ได้

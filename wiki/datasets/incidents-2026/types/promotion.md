@@ -7,7 +7,7 @@ slug: "promotion"
 title_th: "ลดราคา"
 title_en: "Promotion / sale"
 records: 5
-updated: "2026-12-29"
+updated: "2026-12-30"
 source: "data/incidents/event2026.csv"
 reviewer: "ทีม iTIC Wiki"
 ---

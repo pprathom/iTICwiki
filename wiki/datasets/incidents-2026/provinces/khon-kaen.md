@@ -7,7 +7,7 @@ province_en: "Khon Kaen"
 region_th: "ภาคตะวันออกเฉียงเหนือ"
 slug: "khon-kaen"
 records: 486
-updated: "2026-12-29"
+updated: "2026-12-30"
 source: "data/incidents/event2026.csv"
 reviewer: "ทีม iTIC Wiki"
 ---

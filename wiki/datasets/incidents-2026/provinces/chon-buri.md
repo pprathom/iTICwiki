@@ -7,7 +7,7 @@ province_en: "Chon Buri"
 region_th: "ภาคตะวันออก"
 slug: "chon-buri"
 records: 1067
-updated: "2026-12-29"
+updated: "2026-12-30"
 source: "data/incidents/event2026.csv"
 reviewer: "ทีม iTIC Wiki"
 ---

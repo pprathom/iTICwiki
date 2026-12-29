@@ -7,7 +7,7 @@ province_en: "Phayao"
 region_th: "ภาคเหนือ"
 slug: "phayao"
 records: 181
-updated: "2026-12-29"
+updated: "2026-12-30"
 source: "data/incidents/event2026.csv"
 reviewer: "ทีม iTIC Wiki"
 ---

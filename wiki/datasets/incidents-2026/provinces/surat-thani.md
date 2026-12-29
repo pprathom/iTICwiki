@@ -7,7 +7,7 @@ province_en: "Surat Thani"
 region_th: "ภาคใต้"
 slug: "surat-thani"
 records: 134
-updated: "2026-12-29"
+updated: "2026-12-30"
 source: "data/incidents/event2026.csv"
 reviewer: "ทีม iTIC Wiki"
 ---

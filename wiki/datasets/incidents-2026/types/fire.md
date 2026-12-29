@@ -7,7 +7,7 @@ slug: "fire"
 title_th: "เพลิงไหม้"
 title_en: "Fire / short circuit"
 records: 7290
-updated: "2026-12-29"
+updated: "2026-12-30"
 source: "data/incidents/event2026.csv"
 reviewer: "ทีม iTIC Wiki"
 ---

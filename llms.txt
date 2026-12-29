@@ -45,4 +45,6 @@
 - `derived/incidents_clean.parquet` — main table (68,012 rows, one per eid)
 - `derived/incidents_clean.csv.gz` — gzip CSV copy
 - `derived/stats.json` — all aggregates used to build the wiki
+- `derived/geocodes.parquet` — geocode reference table (8,441 rows: 77 provinces, 928 districts, 7,436 subdistricts; columns: level, code, name_th, name_en, parent_code, province_code, province_name, district_code)
+- `derived/geocodes.csv.gz` — gzip CSV copy of the geocode table
 - `ui/data.js` — UI payload (pages, link graph, dashboard aggregates + province GeoJSON for the map); open `ui/index.html` for reader / knowledge graph / dashboard

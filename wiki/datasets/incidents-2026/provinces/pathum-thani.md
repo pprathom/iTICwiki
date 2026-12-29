@@ -7,7 +7,7 @@ province_en: "Pathum Thani"
 region_th: "ภาคกลาง"
 slug: "pathum-thani"
 records: 1998
-updated: "2026-12-29"
+updated: "2026-12-30"
 source: "data/incidents/event2026.csv"
 reviewer: "ทีม iTIC Wiki"
 ---

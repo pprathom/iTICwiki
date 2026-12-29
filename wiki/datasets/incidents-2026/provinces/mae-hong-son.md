@@ -7,7 +7,7 @@ province_en: "Mae Hong Son"
 region_th: "ภาคเหนือ"
 slug: "mae-hong-son"
 records: 99
-updated: "2026-12-29"
+updated: "2026-12-30"
 source: "data/incidents/event2026.csv"
 reviewer: "ทีม iTIC Wiki"
 ---

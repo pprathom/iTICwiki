@@ -9,7 +9,7 @@
 - **กรณีศึกษา** — [wiki/topics/index.md](wiki/topics/index.md): โครงการและกรณีศึกษา (กทม., ทล.4 กม. 151+500, น้ำท่วม ก.ย.–ต.ค. 2569)
 - **ชุดข้อมูล** — [wiki/datasets/index.md](wiki/datasets/index.md): ชุดข้อมูลรายงานเหตุการณ์ 2569 และ Accidents API
 
-## ตัวเลข ณ build ล่าสุดของชุดรายงานเหตุการณ์ (2026-12-29)
+## ตัวเลข ณ build ล่าสุดของชุดรายงานเหตุการณ์ (2026-12-30)
 - ข้อมูลดิบ **72,501** แถว → **68,012** รายงานไม่ซ้ำ (`eid`) หลังลบแถวซ้ำ (4,477 แถว) และรวม `eid` ขัดแย้ง (12)
 - ครอบคลุม **2026-01-01 ถึง 2026-11-30** (334 วัน), **18** ประเภทเหตุการณ์, **77** จังหวัด, **172** ผู้รายงาน
 - `stop` เป็นค่าเริ่มต้น 60 นาที 59,233 รายการ (87.1%) — ไม่ใช่เวลาสิ้นสุดจริง
@@ -35,6 +35,7 @@
 data/incidents/event2026.csv          # raw (symlink) — ห้ามแก้
 scripts/build_wiki.py                 # ETL + dataset pages + ui/data.js
 scripts/data/thailand_provinces.geojson
+scripts/data/geocodes/                    # provinces.csv (77 จังหวัด) + areas.csv (อำเภอ/ตำบล) — ตารางอ้างอิง ไม่มี PII
 ui/
   index.html styles.css app.js        # static UI (reader + Obsidian-like graph + dashboard)
   vendor/                             # d3.min.js, marked.min.js, echarts.min.js (bundled)
@@ -43,6 +44,7 @@ derived/
   incidents_clean.parquet             # ตารางหลัก 68,012 แถว
   incidents_clean.csv.gz
   stats.json                          # ค่าสรุปทั้งหมด
+  geocodes.parquet  geocodes.csv.gz   # ตารางรหัส geocode จังหวัด/อำเภอ/ตำบล
   README.md
 wiki/
   index.md                            # หน้าแรก iTIC Wiki (generated)
@@ -76,7 +78,7 @@ python scripts/build_wiki.py --input data/incidents/event2026.csv
 6. ตัวเลขจากชุดข้อมูลคนละชุด (เช่น event2026 กับ Accidents API หรือ HAIMS) ห้ามนำมาบวกกัน
 
 ## ข้อมูลเชิงเครื่อง การ build และการ commit
-- ไฟล์วิเคราะห์: `derived/incidents_clean.parquet` (1 แถว/1 `eid`), `derived/incidents_clean.csv.gz`, `derived/stats.json` (ไม่ commit)
+- ไฟล์วิเคราะห์: `derived/incidents_clean.parquet` (1 แถว/1 `eid`), `derived/incidents_clean.csv.gz`, `derived/stats.json`, `derived/geocodes.parquet` + `.csv.gz` (ตารางรหัส จังหวัด/อำเภอ/ตำบล จาก `scripts/data/geocodes/`) — ทั้งหมดไม่ commit
 - ตัวเลขเฉพาะเจาะจง: query parquet ด้วย DuckDB/pandas ตาม [wiki/datasets/incidents-2026/queries.md](wiki/datasets/incidents-2026/queries.md) แทนการบวกมือ
 - สร้างใหม่: `python scripts/build_wiki.py` หรือ `python scripts/build_wiki.py --input path/to.csv` (เขียนทับหน้า generated, `derived/`, `ui/data.js`, `README.md`, `llms.txt`, `AGENTS.md` และเพิ่ม `wiki/log.md`)
 - **ห้าม commit** `data/incidents/*.csv` หรือ `derived/` — มีอีเมลผู้รายงาน (PII) และไฟล์ใหญ่ `.gitignore` ตัดไว้แล้ว; ข้อมูลภายในที่ยังไม่เผยแพร่เก็บใน `private/` (ignored)

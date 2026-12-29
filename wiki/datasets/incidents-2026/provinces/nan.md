@@ -7,7 +7,7 @@ province_en: "Nan"
 region_th: "ภาคเหนือ"
 slug: "nan"
 records: 83
-updated: "2026-12-29"
+updated: "2026-12-30"
 source: "data/incidents/event2026.csv"
 reviewer: "ทีม iTIC Wiki"
 ---

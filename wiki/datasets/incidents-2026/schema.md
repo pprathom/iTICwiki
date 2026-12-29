@@ -2,7 +2,7 @@
 page_type: "schema"
 pillar: "datasets"
 generated: true
-updated: "2026-12-29"
+updated: "2026-12-30"
 reviewer: "ทีม iTIC Wiki"
 ---
 
@@ -83,7 +83,22 @@ reviewer: "ทีม iTIC Wiki"
 6. สร้าง `month`, `hour`, `weekday_th`, `title_place`, `hotspot`
 
 
-## 5) ข้อจำกัดสำคัญ
+## 5) รหัส geocode (จังหวัด/อำเภอ/ตำบล)
+
+ตารางอ้างอิงรหัสพื้นที่ไทยเก็บที่ `scripts/data/geocodes/` (`provinces.csv` + `areas.csv`) build ออกมาเป็น `derived/geocodes.parquet` และ `derived/geocodes.csv.gz` — ตารางยาว 1 แถว/1 รหัส คอลัมน์: `level`, `code`, `name_th`, `name_en`, `parent_code`, `province_code`, `province_name`, `district_code`
+
+| level | จำนวน | รูปแบบ `code` | `parent_code` |
+| --- | --- | --- | --- |
+| `province` | 77 | 2 หลัก (เช่น `10` = กรุงเทพมหานคร) | — |
+| `district` | 928 | 4 หลัก = รหัสจังหวัด + 2 หลัก (เช่น `1001` = พระนคร) | รหัสจังหวัด |
+| `subdistrict` | 7,436 | 6 หลัก = รหัสอำเภอ + 2 หลัก (เช่น `100101` = พระบรมมหาราชวัง) | รหัสอำเภอ |
+
+- ใช้ join กับชุดข้อมูลอื่นที่มีรหัสพื้นที่ หรือผูกกับ records ด้วยชื่อจังหวัด เช่น `... FROM derived/incidents_clean.parquet i JOIN derived/geocodes.parquet g ON g.level = 'province' AND g.name_th = i.province_th` (ดูตัวอย่างใน [queries.md](queries.md))
+- ชุดข้อมูลรายงานเหตุการณ์ 2569 **ไม่มีฟิลด์อำเภอ/ตำบล** — จึงผูกกับ records ได้เฉพาะระดับจังหวัด (ด้วยชื่อ ไม่ใช่รหัส) ส่วนการกำหนดจังหวัดของ records มาจากพิกัดตามข้อ 4
+- ต้นทาง `scripts/data/geocodes/*.csv` เป็นตารางรหัส/ชื่อทางการ (ไม่มี PII) — สคริปต์ตรวจสอบความครบ 77 จังหวัด, ความตรงกับ `PROVINCE_META` และกฎ prefix ของรหัสทุกครั้งตอน build
+
+
+## 6) ข้อจำกัดสำคัญ
 
 - ข้อจำกัดและคุณภาพข้อมูลฉบับเต็มดูที่ [ภาพรวมชุดข้อมูล](overview.md) — ตัวเลขคือจำนวนรายงานหลัง dedupe ไม่ใช่จำนวนเหตุการณ์จริง และ `stop` ส่วนใหญ่เป็นค่าเริ่มต้น 60 นาที
 

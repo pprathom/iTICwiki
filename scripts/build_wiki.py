@@ -1360,12 +1360,12 @@ def write_index(stats: dict) -> None:
         "| ทางหลวงหมายเลข 4 กม. 151+500 เสี่ยงตรงไหน | [กรณีศึกษา ทล.4 กม. 151+500](topics/highway-4-km151.md) |\n"
         "| น้ำท่วม ก.ย.–ต.ค. 2569 เกิดอะไรขึ้น | [กรณีศึกษาน้ำท่วม ก.ย.–ต.ค. 2569](topics/flood-sep-oct-2026.md) · [น้ำท่วม (Flooding)](datasets/incidents-2026/types/flooding.md) |\n"
         "| DRRS คืออะไร ใช้อย่างไร | [DRRS — ทฤษฎีและวิธีใช้](knowledge/drrs.md) |\n"
-        "| ThaiRAP, SUMO, Accidents API, RAIS คืออะไร | [เครื่องมือและมาตรฐาน](knowledge/index.md) |\n"
+        "| ThaiRAP, SUMO, Accidents API, RAIS, Lively คืออะไร | [เครื่องมือและมาตรฐาน](knowledge/index.md) |\n"
         "| ตัวเลขรายงานเหตุการณ์จราจร 2569 | [ชุดข้อมูลรายงานเหตุการณ์ 2569](datasets/incidents-2026/index.md) · [ภาพรวมชุดข้อมูล](datasets/incidents-2026/overview.md) |\n"
         "| iTIC คืออะไร วิกินี้ใช้อย่างไร | [เกี่ยวกับ iTIC Wiki](about/index.md) · [วิธีใช้วิกิและการถามคำถาม](about/guide.md) |\n",
         "## หมวดในวิกิ\n",
         "- [เกี่ยวกับ iTIC Wiki](about/index.md) — มูลนิธิ iTIC · วิธีใช้วิกิ · คำศัพท์\n"
-        "- [เครื่องมือและมาตรฐาน](knowledge/index.md) — DRRS · ThaiRAP/iRAP · Digital Twin & SUMO · API · RAIS · แหล่งข้อมูล\n"
+        "- [เครื่องมือและมาตรฐาน](knowledge/index.md) — DRRS · ThaiRAP/iRAP · Digital Twin & SUMO · API · RAIS · Lively · แหล่งข้อมูล\n"
         "- [กรณีศึกษา](topics/index.md) — การนำไปใช้ โครงการ และกรณีศึกษา\n"
         "- [ชุดข้อมูลและผลวิเคราะห์](datasets/index.md) — ชุดข้อมูลรายงานเหตุการณ์ 2569 และ Accidents API\n",
         "## ชุดข้อมูลรายงานเหตุการณ์จราจร 2569\n",
@@ -1473,7 +1473,7 @@ def write_llms_txt(stats: dict) -> None:
 ## เริ่มต้น
 - [iTIC Wiki (index)](wiki/index.md): หน้าแรกและทางเข้า 4 เสาหลัก
 - [เกี่ยวกับ iTIC](wiki/about/index.md): มูลนิธิ วิธีใช้วิกิ คำศัพท์
-- [เครื่องมือและมาตรฐาน](wiki/knowledge/index.md): DRRS, ThaiRAP, Digital Twin & SUMO, API, RAIS, แหล่งข้อมูล
+- [เครื่องมือและมาตรฐาน](wiki/knowledge/index.md): DRRS, ThaiRAP, Digital Twin & SUMO, API, RAIS, Lively, แหล่งข้อมูล
 - [กรณีศึกษา](wiki/topics/index.md): โครงการและกรณีศึกษา (กทม., ทล.4 กม. 151+500, น้ำท่วม ก.ย.–ต.ค. 2569)
 - [ชุดข้อมูล](wiki/datasets/index.md): ชุดข้อมูลทั้งหมด (รายงานเหตุการณ์ 2569, Accidents API)
 
@@ -1516,7 +1516,7 @@ def write_agents_md(stats: dict) -> None:
 - `wiki/` — 4 เสาหลัก:
   - `index.md` (generated) — หน้าแรก iTIC Wiki
   - `about/` — iTIC คืออะไร, วิธีใช้ (`guide.md`), คำศัพท์ (`glossary.md`), องค์กร (`organization.md`) — เขียนมือ, `pillar: about`
-  - `knowledge/` — เครื่องมือและมาตรฐาน: `drrs.md` (ทฤษฎีและวิธีใช้), `thairap.md`, `digital-twin-sumo.md`, `data-sources.md`, `accidents-api.md`, `rais.md` — เขียนมือ, `pillar: knowledge`; แต่ละหน้ามีสรุป 3 บรรทัดก่อนรายละเอียด/สูตร
+  - `knowledge/` — เครื่องมือและมาตรฐาน: `drrs.md` (ทฤษฎีและวิธีใช้), `thairap.md`, `digital-twin-sumo.md`, `data-sources.md`, `accidents-api.md`, `rais.md`, `lively.md` — เขียนมือ, `pillar: knowledge`; แต่ละหน้ามีสรุป 3 บรรทัดก่อนรายละเอียด/สูตร
   - `topics/` — กรณีศึกษา: `bma-blackspots.md`, `highway-4-km151.md`, `flood-sep-oct-2026.md` — เขียนมือ, `pillar: topics`
   - `datasets/` — `index.md` (เขียนมือ), `incidents-2026/` (generated: `index.md`, `overview.md`, `schema.md`, `hotspots.md`, `queries.md`, `types/`, `provinces/`, `months/`), `accidents-api/blackspots.md` (เขียนมือ) — `pillar: datasets`
   - `sources.md`, `log.md` (generated/append), `notes/` (เขียนมือ ไม่ถูกเขียนทับ)
@@ -1588,7 +1588,7 @@ def write_readme(stats: dict) -> None:
 
 ## โครงสร้าง 4 เสาหลัก
 - **เกี่ยวกับ iTIC** — [wiki/about/index.md](wiki/about/index.md): มูลนิธิ วิธีใช้วิกิ คำศัพท์
-- **เครื่องมือและมาตรฐาน** — [wiki/knowledge/index.md](wiki/knowledge/index.md): DRRS (ทฤษฎีและวิธีใช้), ThaiRAP/iRAP, Digital Twin & SUMO, Accidents API, RAIS
+- **เครื่องมือและมาตรฐาน** — [wiki/knowledge/index.md](wiki/knowledge/index.md): DRRS (ทฤษฎีและวิธีใช้), ThaiRAP/iRAP, Digital Twin & SUMO, Accidents API, RAIS, iTIC Lively
 - **กรณีศึกษา** — [wiki/topics/index.md](wiki/topics/index.md): โครงการและกรณีศึกษา (กทม., ทล.4 กม. 151+500, น้ำท่วม ก.ย.–ต.ค. 2569)
 - **ชุดข้อมูล** — [wiki/datasets/index.md](wiki/datasets/index.md): ชุดข้อมูลรายงานเหตุการณ์ 2569 และ Accidents API
 
@@ -1630,7 +1630,7 @@ derived/
 wiki/
   index.md                            # หน้าแรก iTIC Wiki (generated)
   about/                              # เขียนมือ: index, guide, glossary, organization
-  knowledge/                          # เครื่องมือและมาตรฐาน (เขียนมือ): index, drrs, thairap, digital-twin-sumo, data-sources, accidents-api, rais
+  knowledge/                          # เครื่องมือและมาตรฐาน (เขียนมือ): index, drrs, thairap, digital-twin-sumo, data-sources, accidents-api, rais, lively
   topics/                             # กรณีศึกษา (เขียนมือ): index, bma-blackspots, highway-4-km151, flood-sep-oct-2026
   datasets/
     index.md                          # เขียนมือ
@@ -1686,6 +1686,7 @@ UI_CORE_LABELS = {
     "knowledge/data-sources.md": "ชุดข้อมูลเปิด ฟีด และมาตรฐาน",
     "knowledge/accidents-api.md": "iTIC Accidents API",
     "knowledge/rais.md": "RAIS — ระบบบริหารความปลอดภัยทางถนน",
+    "knowledge/lively.md": "iTIC Lively — ความเร็วและปริมาณรถจาก probe",
     "topics/index.md": "กรณีศึกษา",
     "topics/bma-blackspots.md": "การแก้จุดเสี่ยงของกรุงเทพมหานคร",
     "topics/highway-4-km151.md": "กรณีศึกษา ทล.4 กม. 151+500",

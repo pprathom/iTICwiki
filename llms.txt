@@ -5,7 +5,7 @@
 ## เริ่มต้น
 - [iTIC Wiki (index)](wiki/index.md): หน้าแรกและทางเข้า 4 เสาหลัก
 - [เกี่ยวกับ iTIC](wiki/about/index.md): มูลนิธิ วิธีใช้วิกิ คำศัพท์
-- [เครื่องมือและมาตรฐาน](wiki/knowledge/index.md): DRRS, ThaiRAP, Digital Twin & SUMO, API, RAIS, แหล่งข้อมูล
+- [เครื่องมือและมาตรฐาน](wiki/knowledge/index.md): DRRS, ThaiRAP, Digital Twin & SUMO, API, RAIS, Lively, แหล่งข้อมูล
 - [กรณีศึกษา](wiki/topics/index.md): โครงการและกรณีศึกษา (กทม., ทล.4 กม. 151+500, น้ำท่วม ก.ย.–ต.ค. 2569)
 - [ชุดข้อมูล](wiki/datasets/index.md): ชุดข้อมูลทั้งหมด (รายงานเหตุการณ์ 2569, Accidents API)
 

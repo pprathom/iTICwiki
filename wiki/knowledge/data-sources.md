@@ -29,6 +29,7 @@ reviewer: "ทีม iTIC Wiki"
 ## ฟีดอื่น
 
 - สภาพจราจร กล้อง CCTV และเหตุการณ์แบบ TMC ดูรายการที่ <https://traffic.longdo.com/feed/> (บางฟีดสำหรับสมาชิก)
+- [iTIC Lively — ความเร็วและปริมาณรถจาก probe](lively.md) — แผนที่และ API ข้อมูล speed/liveliness จากข้อมูล probe
 
 ## เอกสารอ้างอิง
 

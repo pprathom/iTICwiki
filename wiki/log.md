@@ -55,3 +55,7 @@ generated: false
 ## 2026-12-29 — UI: เปิดทางเข้ากราฟความรู้อีกครั้ง
 - คืนปุ่ม "กราฟความรู้" ในแถบนำทางหลัก และปุ่ม "ดูในกราฟ" ในหน้าเอกสาร (`ui/index.html`)
 - ตรวจแล้ว: กราฟเต็มแสดง 133 หน้า · 2,328 ลิงก์ และโหมดเฉพาะหน้า (1 hop) ทำงานได้
+
+## 2026-12-29 — knowledge: iTIC Lively
+- เพิ่ม `wiki/knowledge/lively.md` อธิบายความหมายของ speed/liveliness, วิธีอ่าน `vol`/`idx`/`hours`, การใช้ใน LINE bot และข้อจำกัด
+- เพิ่มลิงก์ใน `wiki/knowledge/index.md`, `wiki/knowledge/data-sources.md` และรายการในหน้าแรก/llms/README/AGENTS/UI metadata

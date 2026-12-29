@@ -13,7 +13,7 @@ reviewer: "ทีม iTIC Wiki"
 ## เครื่องมือและมาตรฐาน
 
 - [Dynamic Road Risk Score (DRRS) — ทฤษฎีและวิธีใช้](drrs.md) — สูตร 4 เลนส์ การวินิจฉัย และภาพรวมการนำไปใช้
-- [ThaiRAP — Star Rating และผลประเมินของกรมทางหลวง](thairap.md) — ผลประเมินถนนและสถิติอุบัติเหตุจากสไลด์กรมทางหลวง 6th iTIC Forum 2026
+- [ThaiRAP — Star Rating และผลประเมินของกรมทางหลวง](thairap.md) — แผนที่ Star Rating ออนไลน์ ข้อมูลจุดประเมิน ViDA และผลประเมินของกรมทางหลวงจาก 6th iTIC Forum 2026
 - [Digital Twin และ SUMO — เครื่องยนต์จำลองการเดินทางและขนส่ง](digital-twin-sumo.md) — แนวคิด Digital Twin, TraCI, พฤติกรรมขับขี่แบบไทย, งานที่ใช้ SUMO
 
 ## ข้อมูลและบริการ

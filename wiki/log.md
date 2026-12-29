@@ -63,3 +63,7 @@ generated: false
 ## 2026-12-29 — knowledge: RAIS Dashboard
 - เพิ่มลิงก์และคำอธิบาย `https://rais.iticfoundation.org/dashboard` ใน `wiki/knowledge/rais.md` — แดชบอร์ดสถิติตามพื้นที่ถึงระดับตำบล
 - ระบุข้อควรระวังไม่ให้นำตัวเลขไปบวกหรือเทียบตรง ๆ กับชุดรายงานเหตุการณ์ 2569
+
+## 2026-12-29 — knowledge: ThaiRAP online map & ViDA data
+- เพิ่มลิงก์แผนที่ `https://thairap.netlify.app/` และสรุปข้อมูลจากไฟล์แนบ `vida_star_ratings_all.json` (ViDA API / ThaiRAP broker) ใน `wiki/knowledge/thairap.md`
+- เพิ่มตารางการกระจายระดับดาวรถยนต์ 321,647 จุด จาก 14 ชุดข้อมูล (ปี 2016–2025) พร้อมข้อจำกัดเรื่องจำนวนจุดไม่ใช่ระยะทาง ข้อมูลซ้ำข้ามปี และมีเฉพาะดาวรถยนต์
